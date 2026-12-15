@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "LiftedTreewidth.mainTheorem1Spec",
+    "LiftedTreewidth.mainTheorem2Spec",
+    "LiftedTreewidth.mainTheorem3Spec",
+    "LiftedTreewidth.mainTheorem4Spec",
+    "LiftedTreewidth.liftedTreewidthMaster",
+    "LiftedTreewidth.liftedTreewidth_open_problems_resolved"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

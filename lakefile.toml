@@ -1,5 +1,5 @@
 name = "lifted_treewidth"
-defaultTargets = ["LiftedTreewidth"]
+defaultTargets = ["LiftedTreewidth", "Challenge", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -8,3 +8,11 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "LiftedTreewidth"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
