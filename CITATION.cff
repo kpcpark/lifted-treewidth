@@ -1,0 +1,181 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, proof-free specification, exact Python verifier, or manuscript, please cite it using these metadata."
+type: software
+title: "Exact Attainment Phase Transition, Star Suboptimality, and Non-Adjacent Carry Resolution for Partial-Sum Lifted Treewidth in Sparse Polynomial Optimization"
+version: "1.0.0"
+date-released: "2026-12-15"
+authors:
+  - family-names: "Lee"
+    given-names: "Yoon-Jong"
+    affiliation: "Independent Researcher"
+    email: "kpclee22@gmail.com"
+    orcid: "https://orcid.org/0009-0003-8085-8815"
+license: MIT
+doi: "10.5281/zenodo.25242125"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25242125"
+    description: "Zenodo archival Version DOI (v1.0.0)"
+  - type: doi
+    value: "10.5281/zenodo.25242124"
+    description: "Zenodo Concept DOI (always resolves to latest version)"
+repository-code: "https://github.com/kpcpark/lifted-treewidth"
+url: "https://doi.org/10.5281/zenodo.25242124"
+keywords:
+  - polynomial optimization
+  - correlative sparsity
+  - partial-sum lifting
+  - treewidth
+  - graph minors
+  - elimination ordering
+  - elimination-guided lifting
+  - moment-SOS hierarchy
+  - semidefinite programming
+  - formal verification
+  - Lean 4
+  - Mathlib4
+references:
+  - type: article
+    title: "Restoring sparsity in polynomial optimization"
+    authors:
+      - family-names: "Balada Gaggioli"
+        given-names: "Llorenç"
+    year: 2026
+    doi: "10.48550/arXiv.2612.18189"
+    identifiers:
+      - type: other
+        value: "arXiv:2612.18189v1"
+    url: "https://arxiv.org/abs/2612.18189"
+  - type: article
+    title: "Graph minors. II. Algorithmic aspects of tree-width"
+    authors:
+      - family-names: "Robertson"
+        given-names: "Neil"
+      - family-names: "Seymour"
+        given-names: "Paul D."
+    journal: "Journal of Algorithms"
+    volume: 7
+    issue: 3
+    start: 309
+    end: 322
+    year: 1986
+    doi: "10.1016/0196-6774(86)90023-4"
+  - type: article
+    title: "A partial k-arboretum of graphs with bounded treewidth"
+    authors:
+      - family-names: "Bodlaender"
+        given-names: "Hans L."
+    journal: "Theoretical Computer Science"
+    volume: 209
+    issue: 1
+    start: 1
+    end: 45
+    year: 1998
+    doi: "10.1016/S0304-3975(97)00228-4"
+  - type: article
+    title: "The pathwidth and treewidth of cographs"
+    authors:
+      - family-names: "Bodlaender"
+        given-names: "Hans L."
+      - family-names: "Möhring"
+        given-names: "Rolf H."
+    journal: "SIAM Journal on Discrete Mathematics"
+    volume: 6
+    issue: 2
+    start: 181
+    end: 188
+    year: 1993
+    doi: "10.1137/0406014"
+  - type: article
+    title: "Triangulated graphs and the elimination process"
+    authors:
+      - family-names: "Rose"
+        given-names: "Donald J."
+    journal: "Journal of Mathematical Analysis and Applications"
+    volume: 32
+    issue: 3
+    start: 597
+    end: 609
+    year: 1970
+    doi: "10.1016/0022-247X(70)90258-6"
+  - type: article
+    title: "Global optimization with polynomials and the problem of moments"
+    authors:
+      - family-names: "Lasserre"
+        given-names: "Jean B."
+    journal: "SIAM Journal on Optimization"
+    volume: 11
+    issue: 3
+    start: 796
+    end: 817
+    year: 2001
+    doi: "10.1137/S1052623400366802"
+  - type: article
+    title: "Convergent SDP-relaxations in polynomial optimization with sparsity"
+    authors:
+      - family-names: "Lasserre"
+        given-names: "Jean B."
+    journal: "SIAM Journal on Optimization"
+    volume: 17
+    issue: 3
+    start: 822
+    end: 843
+    year: 2006
+    doi: "10.1137/05064504X"
+  - type: article
+    title: "Sums of squares and semidefinite programming relaxations for polynomial optimization problems with structured sparsity"
+    authors:
+      - family-names: "Waki"
+        given-names: "Hayato"
+      - family-names: "Kim"
+        given-names: "Sunyoung"
+      - family-names: "Kojima"
+        given-names: "Masakazu"
+      - family-names: "Muramatsu"
+        given-names: "Masakazu"
+    journal: "SIAM Journal on Optimization"
+    volume: 17
+    issue: 1
+    start: 218
+    end: 242
+    year: 2006
+    doi: "10.1137/050623802"
+  - type: article
+    title: "Chordal graphs and semidefinite optimization"
+    authors:
+      - family-names: "Vandenberghe"
+        given-names: "Lieven"
+      - family-names: "Andersen"
+        given-names: "Martin S."
+    journal: "Foundations and Trends in Optimization"
+    volume: 1
+    issue: 4
+    start: 241
+    end: 433
+    year: 2015
+    doi: "10.1561/2400000006"
+  - type: book
+    title: "Sparse Polynomial Optimization: Theory and Practice"
+    authors:
+      - family-names: "Magron"
+        given-names: "Victor"
+      - family-names: "Wang"
+        given-names: "Jie"
+    publisher: "World Scientific"
+    year: 2023
+    doi: "10.1142/q0382"
+  - type: conference-paper
+    title: "The Lean 4 theorem prover and programming language"
+    authors:
+      - family-names: "de Moura"
+        given-names: "Leonardo"
+      - family-names: "Ullrich"
+        given-names: "Sebastian"
+    year: 2021
+    doi: "10.1007/978-3-030-79876-5_37"
+  - type: conference-paper
+    title: "The Lean mathematical library"
+    authors:
+      - name: "The mathlib Community"
+    year: 2020
+    doi: "10.1145/3372885.3373824"

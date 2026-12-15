@@ -1,0 +1,829 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\emergencystretch=2.2em
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Exact Attainment Phase Transition, Star Suboptimality, and Non-Adjacent Carry Resolution for Partial-Sum Lifted Treewidth in Sparse Polynomial Optimization},
+  pdfauthor={Yoon-Jong Lee}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\id}[1]{\textup{\texttt{\small #1}}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\ew}{\operatorname{ew}}
+\newcommand{\var}{\operatorname{var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\Gcore}{G_{\mathrm{core}}}
+\newcommand{\Ghub}{G_{\mathrm{hub}}}
+\newcommand{\Glift}{G_{\mathrm{lift}}}
+\newcommand{\Gdelta}{G_{\Delta}}
+\newcommand{\Gbar}{G_{\mathrm{bar}}}
+\newcommand{\wstar}{w^\star}
+\newcommand{\GCL}{\mathrm{GCL}}
+\newcommand{\EEGL}{\mathrm{EEGL}}
+\newcommand{\Kbar}{\overline{K}_3}
+
+\title{Exact Attainment Phase Transition, Star Suboptimality,\\
+and Non-Adjacent Carry Resolution for Partial-Sum\\
+Lifted Treewidth in Sparse Polynomial Optimization}
+
+\author{
+  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}; ORCID: \url{https://orcid.org/0009-0003-8085-8815}. Archival Zenodo deposit: Concept DOI \url{https://doi.org/10.5281/zenodo.25242124} (v1.0.0: \url{https://doi.org/10.5281/zenodo.25242125}). Standalone Lean~4.36.0 + Mathlib4 formalization (all files carrying Lean~4.36 \texttt{module} headers), proof-free specification \texttt{LiftedTreewidth/Statement.lean} (987 lines, SHA-256 \texttt{01c18391074fca59...}), line-by-line review guide \texttt{REVIEW\_GUIDE.md}, structured metadata \texttt{formalization.yaml}, and pure-stdlib Zero-Float exact Python verification suite at \url{https://github.com/kpcpark/lifted-treewidth}.} \\
+  \small Independent Researcher
+}
+
+\date{December 15, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve both explicit open problems and globally sharpen Theorem~16 from Lloren\c{c} Balada Gaggioli's preprint on restoring correlative sparsity in polynomial optimization via partial-sum lifting (\texttt{arXiv:2612.18189v1}). First, generalizing Lemma~17 to a simultaneous multi-constraint triangle minor $\Gdelta(I) \preceq_m \Glift(L)$, we answer Open Problem~1 affirmatively via the universal attainment family $G_{k,r}$ ($3k + 3 + r$ variables, $k \ge 1, r \ge 0$), proving $\tw(\Ghub(G_{k,r})) = k + 2 + r$ and $\wstar(G_{k,r}) = 2k + 2 + r = \tw(\Ghub) + |S|$, together with the structural necessity of the core triangle $Q = K_3$ and sharp lower-regime families $H_k, H_k^{+1}$. Second, we globally sharpen Theorem~16 from $w + |S|$ to $\min(w + |S|, 2w)$ for every $w \ge 0$, introduce static-sort grouped subset-absorption close-last lifting ($\GCL$) proving $w = 2 \Rightarrow \le 3$, $w = 3 \Rightarrow \le 5$, and for $k \ge 2$, $w \in \{k, k+1\} \Rightarrow \le w + k - 1$, establish the complete attainment phase-transition dichotomy ($w + k$ is attained for $k \ge 2$ iff $w \ge k + 2$, and for $k = 1$ iff $w \ge 1$), and prove an exact $w = 4, k = 5$ local merge barrier of treewidth~$8$. Third, we resolve Open Problem~2 on stars $K_{1,m}$ with $k$ global constraints: $\wstar = k + 2$ while every Algorithm~1 and $\GCL$ execution has width at least $\min(m + 1, 2k)$ and every inductive connected-subset $\EEGL$ decomposition forces an $H_k^{+1}$ minor of width at least $2k$; formalizing a strictly online stateful non-adjacent carry machine (\texttt{CarryTrace}), we prove that a single $1$-child leaf-to-leaf carry fragment closes the entire $k - 2$ star gap to $k + 2$ and establish exact causal-order realizability. Fourth, we prove Proposition~9 exactness, bag-tied Eq.~(16) sparse lifted SOS soundness, and strict SDP block separation $\binom{k+3+r+d}{d} < \binom{2k+3+r+d}{d}$. All results are machine-checked in Lean~4.36.0 + Mathlib4 (15 acyclic \texttt{module}-header files plus thin barrel, 25,544 lines, 365 source / 491 kernel theorems, zero \texttt{sorry}, standard axioms).
+\end{abstract}
+
+\medskip
+\noindent\textbf{Keywords.} Polynomial optimization; correlative sparsity; partial-sum lifting; treewidth; graph minors; elimination ordering; elimination-guided lifting; moment--SOS hierarchy; semidefinite programming; Lean~4.
+
+\smallskip
+\noindent\textbf{2020 Mathematics Subject Classification.} Primary 90C23, 05C83; Secondary 90C22, 05C85, 68R10.
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+% =====================================================================
+
+Semidefinite programming (SDP) relaxations based on the moment--sum-of-squares (moment--SOS) hierarchy~\cite{lasserre2001,parrilo2003} provide convergent global lower bounds for polynomial optimization problems (POPs), but their dense PSD matrix size $\binom{n + d}{d}$ scales rapidly with the ambient variable count $n$ and relaxation order $d$. When the objective and local constraints exhibit sparse variable interactions, the correlatively sparse hierarchy of Waki, Kim, Kojima, and Muramatsu~\cite{waki2006} and Lasserre~\cite{lasserre2006} decomposes the SDP along the maximal cliques of a chordal extension of the correlative sparsity graph, reducing the largest PSD block dimension to $\binom{w + 1 + d}{d}$, where $w$ is the treewidth of the correlative graph. However, adding even a small set $S$ of global coupling constraints—such as aggregate budget or conservation inequalities $\sum_{i=1}^n x_i \ge 0$—creates cliques touching all variables and collapses correlative sparsity immediately.
+
+To restore sparsity without changing the feasible set, Balada Gaggioli~\cite{balada2026} developed a graph-theoretic theory of \emph{partial-sum lifting}. Each global coupling constraint $h \in S$ is decomposed along a rooted summation tree $\mathcal{T}_h$ ($q \ge 2$ nodes, nonempty leaves) by introducing an auxiliary partial-sum variable $s_{h,t}$ at every non-root node $t \ne \rho_h$ together with the linear node equation $s_{h,t} = h_t(x) + \sum_{c \in \ch(t)} s_{h,c}$ and the root inequality $R_h(x, s) = h_{\rho_h}(x) + \sum_{c \in \ch(\rho_h)} s_{h,c} \ge 0$. Defining the \emph{hub graph} $\Ghub(I)$ by adjoining one hub vertex $z_h$ per coupling constraint $h \in S$ adjacent to $\var(h)$, and letting $\wstar(S) \coloneqq \min_L \tw(\Glift(L))$ denote the minimum treewidth achievable over all valid partial-sum liftings $L$, Balada Gaggioli~\cite[Eq.~(2), Theorems~13 and~16]{balada2026} established the fundamental window
+\begin{equation}\label{eq:intro-window}
+  \tw(\Ghub(I)) \;\le\; \wstar(S) \;\le\; \tw(\Ghub(I)) + |S|,
+\end{equation}
+using a hub-minor lower bound (Theorem~13) and an elimination-guided lifting algorithm (\cite[Algorithm~1]{balada2026}, Theorem~16). Section~7 and Section~9 of~\cite{balada2026} leave two explicit open problems at the heart of the theory:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Open Problem~1 (\cite[pp.~16, 25]{balada2026}):} When $|S| \ge 2$, is the upper end $\tw(\Ghub(I)) + |S|$ of the window~\eqref{eq:intro-window} ever attained?
+  \item \textbf{Open Problem~2 (\cite[pp.~17, 25]{balada2026}):} On the star $K_{1,11}$ with $|S| = 3$ all-variable constraints, Algorithm~1 leaves a strict gap ($6$ vs.\ $\wstar = 5$). Does adding one extra move—carrying a partial sum to a variable not adjacent to its current piece—close the gap that elimination-guided lifting can leave?
+\end{enumerate}
+
+In this paper, we resolve both Open Problem~1 and Open Problem~2 completely across all $(k, w, m)$, globally sharpen Theorem~16 to a two-parameter bound that determines the exact attainment phase transition, characterize the exact star suboptimality of both Algorithm~1 and inductive connected-subset decompositions, and verify the algebraic transfer to bag-tied sparse lifted SOS certificates. Every definition, lemma, and theorem is formally verified end-to-end in Lean~4.36.0 + Mathlib4~\cite{demoura2021,mathlib2020} with zero \texttt{sorry} placeholders and standard axioms only.
+
+\subsection{Summary of main results}\label{subsec:summary}
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Simultaneous triangle minor, universal attainment family $G_{k,r}$, and resolution of Open Problem~1 (Theorem~\ref{thm:main1}, Section~\ref{sec:main1}).}
+  Generalizing~\cite[Lemma~17]{balada2026} from one constraint to all constraints simultaneously, we prove that for every valid coupling instance $I$, every per-constraint choice of three distinct variables $(a_h, b_h, c_h)$, and every valid partial-sum lifting $L$, the simultaneous triangle overlay graph $\Gdelta(I) \coloneqq \Gcore \cup \bigcup_{h \in K} K_3(a_h, b_h, c_h)$ is a minor of $\Glift(L)$ (Part~1a). Using $\Gdelta$, we construct the explicit family $G_{k,r}$ on $3k + 3 + r$ variables ($k \ge 1, r \ge 0$) with core triangle $Q = K_3$ and prove $\tw(\Ghub(G_{k,r})) = k + 2 + r$ and $\wstar(G_{k,r}) = 2k + 2 + r = \tw(\Ghub) + |S|$, resolving Open Problem~1 affirmatively for every $k \ge 1$ and every $w \ge k + 2$ (Part~1b). Deleting the three edges inside $Q$ ($Q = \Kbar$) preserves $\tw(\Ghub) = k + 2$ while dropping $\tw(\Gdelta) \le 2k + 1$ via an explicit $(k+2)$-bag path tree decomposition (Part~1c). Removing $Q$ yields the sharp lower-regime families $H_k$ and $H_k^{+1}$ achieving $(\tw(\Ghub), \wstar) = (k, 2k - 1)$ and $(k + 1, 2k)$ for all $k \ge 2$ (Part~1d).
+
+  \item \textbf{Global $\min(w + |S|, 2w)$ sharpening of Theorem~16, static-sort $\GCL$, exact attainment dichotomy, and $w = 4, k = 5$ local barrier (Theorem~\ref{thm:main2}, Section~\ref{sec:main2}).}
+  We prove that Algorithm~1 already achieves width $\le \min(w + |S|, 2w)$ for every valid instance and every $w \ge 0$, including $w = 0$ (Part~2a). We then introduce static-sort grouped subset-absorption close-last elimination-guided lifting ($\GCL$), which partitions adjacent pieces by boundary signature $(Q_g, J_g)$, absorbs dominated pairs $(Q_a, J_a) \subseteq (Q_b, J_b)$ into an incomparable antichain, sorts once statically by $|J_g|$ descending, and closes $z_h$ at a $2$-child root on the final merge. $\GCL$ guarantees $w = 0 \Rightarrow 0$, $w = 1 \Rightarrow \le 2$, $w = 2 \Rightarrow \le 3$ (no series-parallel hub graph ever exceeds $w + 1$), $w = 3 \Rightarrow \le 5$, and for $|S| = k \ge 2$, $w = k \Rightarrow \le 2k - 1$ and $w = k + 1 \Rightarrow \le 2k$ (Part~2b). Combining Main Theorems~1 and~2 establishes the exact attainment phase-transition dichotomy across all $(k, w)$ (Part~2c):
+  \begin{equation}\label{eq:intro-dichotomy}
+    \bigl(\exists n, I : \tw(\Ghub(I)) = w \;\wedge\; \wstar(I) = w + k\bigr)
+    \;\iff\;
+    \begin{cases}
+      w \ge k + 2 & \text{if } k \ge 2, \\
+      w \ge 1 & \text{if } k = 1.
+    \end{cases}
+  \end{equation}
+  At the first open threshold $w = 4, k = 5$ (where $2w - 1 = 7 < 8 = 2w$), we prove exact treewidth $8$ for the $14$-vertex balanced binary-LR local merge barrier graph $\Gbar$ and prove that on the $8$-variable hub-step instance $I_{\mathrm{crit}}$, both Algorithm~1 and $\GCL$ yield width $8$ (Part~2d).
+
+  \item \textbf{Exact star suboptimality, inductive $\EEGL$ barrier, and strictly online $\id{CarryTrace}$ resolution of Open Problem~2 (Theorem~\ref{thm:main3}, Section~\ref{sec:main3}).}
+  For the star $K_{1,m}$ with $k$ all-variable linear constraints ($k \ge 1, m \ge \max(3, k+1)$), we prove $\tw(\Ghub) = k + 1$ and exact optimal lifted width $\wstar = k + 2$ via a direct $K_{k+3}$ minor and leaf-to-leaf running sums (Part~3a). In contrast, for all $k \ge 2$ and $m \ge k + 1$, \emph{every} Algorithm~1 execution (and hence every $\GCL$ execution) has elimination width at least $\min(m + 1, 2k)$—attained exactly by $\GCL$, creating an unbounded $k - 2$ gap for $m \ge 2k - 1$—and for $m \ge \max(k + 2, 2k - 1)$, every graph-agnostic inductive connected-subset decomposition $\EEGL$ with all boundaries $\le 2k - 1$ forces an $H_k^{+1}$ triangle-overlay minor in its filled graph and hence treewidth $\ge 2k$ (Part~3b). Formalizing a strictly online stateful non-adjacent carry machine (\id{CarryState} / \id{ValidCarryTrace}, prohibiting batching across open variables and self-carries), we prove that a single $1$-child leaf-to-leaf carry fragment (\id{IsOneChildLeafCarry}) closes the entire star gap to exact width $k + 2$ for every $k \ge 1, m \ge \max(3, k + 1)$ (Part~3c(i)), and prove constructive stateful realizability for every causally compatible pair $(L, \pi')$ (\id{IsCausalCarryOrder}, Part~3c(ii)).
+
+  \item \textbf{Algebraic exactness, bag-tied Eq.~(16) sparse lifted SOS soundness, SDP block separation, and concrete witnesses (Theorem~\ref{thm:main4}, Section~\ref{sec:main4}).}
+  We prove Balada Gaggioli's Proposition~9 unique auxiliary bijection and exact telescoping identity for every $(I, L, x)$ (Part~4a), establish soundness of functional bag-tied Eq.~(16) sparse lifted SOS certificates over arbitrary tree decompositions of $\Glift(L)$ together with the strict SDP PSD-block separation
+  \begin{equation}\label{eq:intro-sdp}
+    \binom{k + 3 + r + d}{d} \;<\; \binom{2k + 3 + r + d}{d}
+    \qquad (\forall k \ge 1,\; r \ge 0,\; d \ge 1)
+  \end{equation}
+  on $G_{k,r}$ (Part~4b), and discharge five concrete non-vacuity kernel witnesses $\mathrm{NV1}$--$\mathrm{NV5}$ (Part~4c).
+\end{enumerate}
+
+\subsection{Related work}\label{subsec:related}
+
+Our work sits at the intersection of sparse polynomial optimization, structural graph-width theory, and machine-checked formal verification.
+
+\paragraph{Correlative and term sparsity in polynomial optimization.}
+Lasserre~\cite{lasserre2001} and Parrilo~\cite{parrilo2003} introduced moment--SOS SDP hierarchies backed by Putinar's Positivstellensatz~\cite{putinar1993} (see also~\cite{laurent2009,lasserre2015,blekherman2012,scheiderer2024}). Waki, Kim, Kojima, and Muramatsu~\cite{waki2006} exploited correlative sparsity via chordal extensions of the variable-interaction graph, and Lasserre~\cite{lasserre2006} and Grimm, Netzer, and Schweighofer~\cite{grimm2007} established convergence under the running intersection property. Vandenberghe and Andersen~\cite{vandenberghe2015} surveyed chordal-graph and clique-tree decomposition techniques in semidefinite optimization. Subsequent hierarchies combined correlative sparsity with term (monomial) sparsity, including TSSOS~\cite{wang2021tssos} and CS-TSSOS~\cite{wang2022cstssos} (synthesized in the monograph of Magron and Wang~\cite{magron2023}). All correlative-sparsity hierarchies suffer immediate clique blowup in the presence of global coupling constraints; Balada Gaggioli~\cite{balada2026} introduced partial-sum lifting and elimination-guided lifting to quantify and mitigate this blowup via the hub-graph window~\eqref{eq:intro-window}.
+
+\paragraph{Treewidth, graph minors, and elimination orderings.}
+Tree decompositions and minor monotonicity originate in Robertson and Seymour~\cite{robertson1986}. The bidirectional equivalence between treewidth and vertex-elimination fill-in width builds on Rose's characterization of triangulated graphs~\cite{rose1970}, Bodlaender and M\"ohring's apex/join formulas~\cite{bodlaender1993}, and Bodlaender's partial $k$-tree survey~\cite{bodlaender1998}; computing exact treewidth is NP-complete~\cite{arnborg1987} (mirroring Balada Gaggioli's additive-constant hardness~\cite[Proposition~19]{balada2026}). We explicitly credit and separate all classical graph-width foundations (proved from scratch inside \texttt{LiftedTreewidth/Core.lean}) from our new multi-constraint lifting, phase-transition, $\EEGL$-barrier, and stateful carry theorems.
+
+\paragraph{Formal verification in Lean~4.}
+All theorems in this paper are verified in Lean~4.36.0~\cite{demoura2021} against Mathlib4~\cite{mathlib2020}, isolating every definition and top-level specification in a single proof-free Mathlib-only file \texttt{LiftedTreewidth/Statement.lean} paired with \texttt{REVIEW\_GUIDE.md}, a fail-closed multi-tier axiom and extended source guard, and an independent pure-stdlib Zero-Float Python verifier.
+
+\subsection{Proof overview, notation, and worked example}\label{subsec:overview}
+
+The main technical obstacle in resolving~\eqref{eq:intro-window} is that a single constraint's partial-sum tree $\mathcal{T}_h$ can be contracted onto a triangle minor~\cite[Lemma~17]{balada2026}, yet multiple constraints can interact nonlinearly through shared core variables. Our proof architecture rests on four ingredients:
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item \emph{Simultaneous disjoint tree medians:} Because distinct constraints $h \in K$ have disjoint auxiliary-variable sets $\{s_{h,t}\}$, contracting each $\mathcal{T}_h$ around its unique tree median yields vertex-disjoint branch sets across all $h \in K$ simultaneously, embedding $\Gdelta(I)$ as a minor of every $\Glift(L)$ (Section~\ref{sec:main1}).
+  \item \emph{Three-clique median-bag lower bounds:} Whenever a graph contains three cliques $A, B, C$ joined by pairwise-disjoint edges or triangles, orienting every edge of a tree decomposition toward the side containing a majority of a clique produces a median bag $B_{t^\star}$ intersecting every pairwise-disjoint triangle in at least $2$ vertices (and every bridge edge in at least $1$), yielding exact lower bounds for $G_{k,r}$, $H_k$, $H_k^{+1}$, and the $14$-vertex local barrier $\Gbar$ (Sections~\ref{sec:main1}--\ref{sec:main2}).
+  \item \emph{Static antichain sorting ($\GCL$):} At any hub elimination step $z_h$ of width $w$, grouping adjacent pieces by $(Q_g, J_g)$ and absorbing dominated pairs leaves an incomparable antichain of small subsets of a $w$-element boundary. Sperner-type counting on sets of size $\le 2$ or $\le 3$ and static descending-$|J_g|$ ordering force the worst merge degree below $w + k - 1$ whenever $w \le k + 1$ (Section~\ref{sec:main2}).
+  \item \emph{Inductive $\EEGL$ leaf-confluence vs.\ stateful online carry:} On $K_{1,m}$, any connected-subset elimination merges at least three leaf pieces before collapsing the hub separator, creating an $H_k^{+1}$ minor of width $\ge 2k$. Allowing a single $1$-child non-adjacent carry between leaves breaks connected-subset confinement and closes the gap to $k + 2$ (Section~\ref{sec:main3}).
+\end{enumerate}
+
+Table~\ref{tab:notation} aligns our notation with \texttt{LiftedTreewidth/Statement.lean} and \texttt{REVIEW\_GUIDE.md}. Figure~\ref{fig:phase-diagram} displays the complete $(k, w)$ attainment phase diagram, and Figure~\ref{fig:g20-carry} illustrates the universal attainment template $G_{k,r}$ alongside the star leaf-to-leaf carry mechanism.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Compact notation table aligned one-to-one with \texttt{LiftedTreewidth/Statement.lean} and \texttt{REVIEW\_GUIDE.md}.}
+\label{tab:notation}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+\toprule
+Symbol & Lean Identifier & Meaning \& Domain \\
+\midrule
+$(T, \{B_t\}),\; \tw(G)$ & \id{TreeDecomposition}, \id{HasTreewidthLe}, \id{TreewidthEq} & Tree decomposition (Def.~1) and subtraction-free treewidth ($|B_t| \le w + 1$) \\
+$H \preceq_m G,\; \ew(G, \pi)$ & \id{IsMinor}, \id{EliminationOrdering}, \id{elimWidth} & Disjoint connected branch-set minor (Thm.~3) and fill-in elimination width (Def.~4, Lem.~5) \\
+$I = (\Gcore, \{h\}),\; \Ghub$ & \id{CouplingInstance}, \id{hubGraph} & Coupling instance (Def.~6, intra-term cliques) and hub graph on $V \sqcup K$ \\
+$\mathcal{T}_h,\; L,\; \Glift(L),\; \wstar$ & \id{SummationTree}, \id{PartialSumLifting}, \id{liftedGraph}, \id{OptimalLiftedWidthEq} & Partial-sum summation trees (Def.~8, $q \ge 2$), lifted graph (Lem.~12), optimal width \\
+$\Gdelta(I; a, b, c)$ & \id{triangleOverlayGraph} & Multi-constraint overlay $\Gcore \cup \bigcup_{h \in K} K_3(a_h, b_h, c_h)$ \\
+$G_{k,r},\; H_k^{+r},\; K_{1,m}$ & \id{gkrInstance}, \id{hkInstance}, \id{starInstance} & Universal attainment ($Q = K_3$/$\Kbar$), lower-regime sharpness, and star instances \\
+$\Gbar,\; I_{\mathrm{crit}}$ & \id{localBarrierGraph}, \id{critHubStepInstance} & $14$-vertex $w=4, k=5$ local merge barrier ($\tw = 8$) and adversarial hub step \\
+$\mathrm{Alg.\,1},\; \GCL,\; \EEGL$ & \id{Alg1Execution}, \id{GCLExecution}, \id{EEGLDecomposition} & Elimination-guided lifting, static-sort $\GCL$, and inductive connected-subset $\EEGL$ \\
+\id{CarryState}, \id{ValidCarryTrace} & \id{CarryAction}, \id{CarryStep}, \id{IsCausalCarryOrder}, \id{IsOneChildLeafCarry} & Strictly online stateful carry machine, causal compatibility, and $1$-child leaf carry \\
+$E_{h,t},\; R_h,\; \text{Eq.~(16) SOS}$ & \id{NodeEqSatisfied}, \id{rootEval}, \id{IsBagSOS}, \id{SparseLiftedSOSCert} & Algebraic exactness (Prop.~9) and functional bag-tied sparse lifted SOS (Eq.~16) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[Worked example: $G_{2,0}$ attainment, $Q = \Kbar$ drop, and $d = 2$ SDP separation]\label{ex:g20}
+Set $k = 2, r = 0$ in $G_{k,r}$ (Section~\ref{sec:main1}). The $9$ variables partition into three $2$-cliques $A = \{a_0, a_1\}$, $B = \{b_0, b_1\}$, $C = \{c_0, c_1\}$ and a core triangle $Q = \{q_1, q_2, q_3\} \cong K_3$, with complete bipartite joins $A$--$\{q_2, q_3\}$, $B$--$\{q_1, q_3\}$, and $C$--$\{q_1, q_2\}$, coupled by $k = 2$ linear constraints $h_j(x) = a_j + b_j + c_j \ge 0$ ($j \in \{0, 1\}$).
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Hub treewidth $\tw(\Ghub(G_{2,0})) = 4$:} Eliminating $a_0, a_1, b_0, b_1, c_0, c_1, q_1, q_2, q_3, z_0, z_1$ achieves width $4$, while contracting $B \cup \{q_1, z_0, z_1\}$ into one super-vertex adjacent to $\{a_0, a_1, q_2, q_3\}$ produces a $K_5$ minor.
+  \item \emph{Exact attainment $\wstar(G_{2,0}) = 6 = 4 + 2$:} Adding one auxiliary variable $s_j = a_j + b_j$ per constraint ($R_j = s_j + c_j$) and eliminating $s_0, s_1, q_1, c_0, c_1, a_0, a_1, b_0, b_1, q_2, q_3$ yields $\ew(\Glift) = 6$. Conversely, any valid lifting contains $\Gdelta(G_{2,0})$ as a minor; in any tree decomposition of $\Gdelta(G_{2,0})$, the median bag $B_{t^\star}$ with respect to the three $4$-cliques $C_1 = A \cup \{q_2, q_3\}$, $C_2 = B \cup \{q_1, q_3\}$, $C_3 = C \cup \{q_1, q_2\}$ must contain all three vertices of $Q = \{q_1, q_2, q_3\}$ (since $q_1 \in C_2 \cap C_3$, $q_2 \in C_1 \cap C_3$, $q_3 \in C_1 \cap C_2$ each lie in two of the three bags) together with at least $2$ vertices from each of the two disjoint constraint triangles $\{a_0, b_0, c_0\}$ and $\{a_1, b_1, c_1\}$, forcing $|B_{t^\star}| \ge 3 + 2 + 2 = 7$ and $\tw(\Gdelta) \ge 6$.
+  \item \emph{Necessity of $Q = K_3$:} Deleting the three edges of $Q$ keeps $\tw(\Ghub) = 4$ (via the $9$-vertex minor $G^\star$ of minimum degree $4$), but the $4$-bag path decomposition
+  \[
+    B_0 = B \cup C \cup \{q_1\},\quad
+    B_1 = B \cup C \cup \{a_0, q_2\},\quad
+    B_2 = B \cup \{c_1, a_0, a_1, q_2\},\quad
+    B_3 = A \cup B \cup \{q_2, q_3\}
+  \]
+  covers every edge of $\Gdelta$ with maximum bag size $6$, dropping $\tw(\Gdelta) \le 5 < 6$.
+  \item \emph{SDP PSD-block separation at $d = 2$:} On $G_{2,0}$, a hub-width-$4$ bag supports a moment block of size $\binom{4 + 1 + 2}{2} = \binom{7}{2} = 21$, whereas every lifted tree decomposition has maximum bag size at least $7$ and therefore requires a PSD block of size at least $\binom{6 + 1 + 2}{2} = \binom{9}{2} = 36 > 21$ (certified together with an explicit degree-$\le 2$ bag-tied SOS witness in \id{nv5\_gkr\_2\_0\_sos\_witness}).
+\end{itemize}
+\end{example}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[xscale=1.04,yscale=0.95,>=Stealth,every node/.style={font=\footnotesize}]
+  % Axes
+  \draw[->,thick] (0,0) -- (6.65,0);
+  \node[below] at (3.3,-0.52) {$k = |S|$ (coupling constraints)};
+  \draw[->,thick] (0,0) -- (0,5.55) node[above] {$w = \tw(\Ghub)$};
+  % Grid lines & ticks
+  \foreach \x in {1,...,6} {
+    \draw[gray!28,thin] (\x,0) -- (\x,5.30);
+    \node[below] at (\x,-0.04) {\x};
+  }
+  \foreach \y in {1,...,5} {
+    \draw[gray!28,thin] (0,\y) -- (6.35,\y);
+    \node[left] at (-0.04,\y) {\y};
+  }
+  \node[below left] at (-0.04,-0.04) {$0$};
+  % Attained region: k=1, w>=1 and k>=2, w>=k+2
+  \fill[gray!18] (0.65,0.65) -- (1.35,0.65) -- (1.35,3.30) -- (1.65,3.30) -- (3.70,5.35) -- (0.65,5.35) -- cycle;
+  % Phase boundary line w = k + 2 for k >= 2
+  \draw[thick,dashed] (1.55,3.20) -- (3.75,5.40);
+  \node[above,font=\scriptsize] at (3.85,5.38) {$w = k + 2$};
+  % Exact open strip: w >= 4 and k > w -> {(5,4), (6,4), (6,5)}
+  \fill[gray!10] (4.55,3.65) -- (6.35,3.65) -- (6.35,5.35) -- (5.55,5.35) -- (5.55,4.50) -- (4.55,4.50) -- cycle;
+  \draw[thin,dotted] (4.55,3.65) -- (6.35,3.65);
+  \draw[thin,dotted] (4.55,3.65) -- (4.55,4.50) -- (5.55,4.50) -- (5.55,5.35);
+  % Plot points: attained (filled circles)
+  \foreach \y in {1,2,3,4,5} {
+    \fill[black] (1,\y) circle (2.3pt);
+  }
+  \fill[black] (2,4) circle (2.5pt);
+  \fill[black] (2,5) circle (2.5pt);
+  \fill[black] (3,5) circle (2.5pt);
+  % Plot points: unattainable (hollow circles)
+  \foreach \x/\y in {2/1,2/2,2/3, 3/1,3/2,3/3,3/4, 4/1,4/2,4/3,4/4,4/5, 5/1,5/2,5/3,5/5, 6/1,6/2,6/3,6/4,6/5} {
+    \draw[thick,fill=white] (\x,\y) circle (2.2pt);
+  }
+  % Critical local barrier (k=5, w=4): filled square
+  \draw[thick,fill=black] (4.90,3.88) rectangle (5.10,4.12);
+  % Compact non-overlapping interior point tags
+  \node[font=\scriptsize,inner sep=1pt] (g20tag) at (1.52,4.42) {$G_{2,0}$};
+  \draw[->,thin] (g20tag) -- (1.92,4.08);
+  \node[font=\scriptsize,inner sep=1pt] (gbartag) at (5.50,3.30) {$\Gbar$};
+  \draw[->,thin] (gbartag) -- (5.10,3.85);
+  % Right-hand legend panel (strictly outside the grid)
+  \begin{scope}[xshift=7.05cm]
+    \draw[gray!45,rounded corners=3pt] (-0.25,0.45) rectangle (5.95,5.35);
+    \fill[black] (0.05,4.80) circle (2.4pt);
+    \node[anchor=west,align=left] at (0.30,4.62) {\textbf{Attained:} $\wstar = w + k$\\($G_{k,r}$ for $w \ge k{+}2$; $k{=}1, w{\ge}1$)};
+    \draw[thick,fill=white] (0.05,3.62) circle (2.2pt);
+    \node[anchor=west,align=left] at (0.30,3.44) {\textbf{Unattainable:} $\wstar \le \min(w{+}k{-}1, 2w)$\\($\GCL$ bound; sharp on $H_k, H_k^{+1}$)};
+    \fill[gray!18] (-0.08,2.22) rectangle (0.18,2.50);
+    \draw[thin,dotted] (-0.08,2.22) rectangle (0.18,2.50);
+    \node[anchor=west,align=left] at (0.30,2.28) {\textbf{Open strip} ($w \ge 4,\; k > w$):\\$\max \wstar \in \{2w{-}1,\, 2w\}$};
+    \draw[thick,fill=black] (-0.05,1.08) rectangle (0.15,1.32);
+    \node[anchor=west,align=left] at (0.30,1.10) {\textbf{Local barrier} $(k,w) = (5,4)$:\\$\tw(\Gbar) = 8 = 2w$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Complete $(k, w)$ attainment phase-transition diagram (Main Theorems~1--2). Filled circles mark pairs where $\wstar(I) = w + k$ is attained ($w \ge k + 2$ for $k \ge 2$ via $G_{k,r}$, and $w \ge 1$ for $k = 1$); hollow circles mark pairs proved unattainable by static-sort $\GCL$ ($\wstar \le \min(w + k - 1, 2w)$, sharp on $H_k, H_k^{+1}$ and $w \in \{2, 3\}$); the stepped light-gray region marks the open strip $w \ge 4, k > w$ ($\max \wstar \in \{2w-1, 2w\}$), with the filled square at $(5, 4)$ indicating the $14$-vertex local merge barrier $\tw(\Gbar) = 8 = 2w$.}
+\label{fig:phase-diagram}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0,>=Stealth,every node/.style={font=\footnotesize}]
+  % ===== Panel (a): G_{k,r} structure (x in [0, 7.2]) =====
+  \node[font=\small\bfseries] at (3.6,5.05) {(a) Universal attainment family $G_{k,r}$};
+  % Outer cliques A, B, C
+  \node[draw,thick,rounded corners=3pt,minimum width=1.45cm,minimum height=0.60cm,fill=gray!12] (A) at (3.6,4.05) {$A$ ($K_k$)};
+  \node[draw,thick,rounded corners=3pt,minimum width=1.45cm,minimum height=0.60cm,fill=gray!12] (B) at (1.10,1.00) {$B$ ($K_k$)};
+  \node[draw,thick,rounded corners=3pt,minimum width=1.45cm,minimum height=0.60cm,fill=gray!12] (C) at (6.10,1.00) {$C$ ($K_k$)};
+  % Core triangle Q
+  \node[draw,thick,circle,inner sep=1.5pt,fill=white] (q1) at (3.6,1.80) {$q_1$};
+  \node[draw,thick,circle,inner sep=1.5pt,fill=white] (q2) at (4.55,2.90) {$q_2$};
+  \node[draw,thick,circle,inner sep=1.5pt,fill=white] (q3) at (2.65,2.90) {$q_3$};
+  % Q triangle edges
+  \draw[very thick] (q1) -- (q2) -- (q3) -- (q1);
+  % Joins A-{q2,q3}, B-{q1,q3}, C-{q1,q2}
+  \draw[thick] (A) -- (q2);
+  \draw[thick] (A) -- (q3);
+  \draw[thick] (B) -- (q1);
+  \draw[thick] (B) -- (q3);
+  \draw[thick] (C) -- (q1);
+  \draw[thick] (C) -- (q2);
+  % Simultaneous triangle overlay K_3(a_j, b_j, c_j)
+  \draw[dashed,thick] (A.west) to[bend right=24] node[left,fill=white,inner sep=1pt] {$h_j$} (B.north west);
+  \draw[dashed,thick] (A.east) to[bend left=24] node[right,fill=white,inner sep=1pt] {$h_j$} (C.north east);
+  \draw[dashed,thick] (B.east) -- node[below=2pt,fill=white,inner sep=1pt] {$K_3(a_j,b_j,c_j) \subset \Gdelta$} (C.west);
+  % Universal clique R note (2 compact lines)
+  \node[draw,thin,rounded corners=2pt,fill=white,inner sep=3pt,align=center] at (3.6,-0.25) {$+ R \cong K_r$ universal (if $r > 0$):\\$\tw(\Ghub) = k{+}2{+}r,\quad \wstar = 2k{+}2{+}r$};
+
+  % ===== Panel (b): Star K_{1,m} 1-child leaf carry (x in [8.3, 15.8]) =====
+  \begin{scope}[xshift=8.3cm]
+    \node[font=\small\bfseries] at (3.75,5.05) {(b) Star $K_{1,m}$ $1$-child leaf-to-leaf carry};
+    % Center c
+    \node[draw,thick,circle,inner sep=2.5pt,fill=gray!15] (c) at (3.75,3.85) {$c$};
+    % Leaves l0, l1, l2, l_{m-1}
+    \node[draw,thick,circle,inner sep=1.5pt,fill=white] (l0) at (0.55,2.05) {$\ell_0$};
+    \node[draw,thick,circle,inner sep=1.5pt,fill=white] (l1) at (2.20,2.05) {$\ell_1$};
+    \node[draw,thick,circle,inner sep=1.5pt,fill=white] (l2) at (3.85,2.05) {$\ell_2$};
+    \node[inner sep=3pt] (dots) at (5.35,2.05) {$\cdots$};
+    \node[draw,thick,circle,inner sep=1.5pt,fill=white] (lm) at (6.85,2.05) {$\ell_{m-1}$};
+    % Star edges
+    \draw[thin,gray!70] (c) -- (l0);
+    \draw[thin,gray!70] (c) -- (l1);
+    \draw[thin,gray!70] (c) -- (l2);
+    \draw[thin,gray!70] (c) -- (lm);
+    % Non-adjacent carry arrows
+    \draw[->,very thick,dashed] (l0) -- node[below=3pt,fill=white,inner sep=1pt] {$s_{\cdot,0}$} (l1);
+    \draw[->,very thick,dashed] (l1) -- node[below=3pt,fill=white,inner sep=1pt] {$s_{\cdot,1}$} (l2);
+    \draw[->,very thick,dashed] (l2) -- (dots);
+    \draw[->,very thick,dashed] (dots) -- (lm);
+    % Caption boxes
+    \node[draw,thin,rounded corners=2pt,fill=white,inner sep=3pt,align=center] at (3.75,0.75) {Carry order $\ell_0 \to \ell_1 \to \cdots \to \ell_{m-1} \to c$:\\achieves exact $\wstar = k + 2$};
+    \node[fill=white,inner sep=1.5pt,align=center] at (3.75,-0.25) {vs.\ $\mathrm{Alg.\,1} / \GCL / \EEGL \ge \min(m{+}1, 2k)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometric structure of our two main constructions. \textbf{(a)} Universal attainment instance $G_{k,r}$ (Main Theorem~1b): complete joins from $A, B, C$ to pairs in the core triangle $Q = K_3$ plus simultaneous constraint triangles $K_3(a_j, b_j, c_j)$ in $\Gdelta$ force $|B_{t^\star}| \ge 2k + 3 + r$. \textbf{(b)} Strictly online $1$-child leaf-to-leaf carry on the star $K_{1,m}$ (Main Theorem~3c(i)): carrying $k$ partial sums across non-adjacent leaves closes the $k - 2$ gap of elimination-guided lifting to exact width $k + 2$.}
+\label{fig:g20-carry}
+\end{figure}
+
+\subsection{Organization}\label{subsec:org}
+
+Section~\ref{sec:prelim} fixes the formal model and proves the self-contained graph-width foundations (Theorem~3, Lemma~5, median-bag lower bounds, and Theorem~13). Section~\ref{sec:main1} proves Main Theorem~1 (simultaneous triangle minor, $G_{k,r}$, $Q = \Kbar$, and $H_k, H_k^{+1}$). Section~\ref{sec:main2} proves Main Theorem~2 (global $\min(w + |S|, 2w)$, static-sort $\GCL$, exact attainment phase transition, and the $w = 4, k = 5$ local barrier). Section~\ref{sec:main3} proves Main Theorem~3 (star optimal width, $\mathrm{Alg.\,1}/\GCL$ suboptimality, inductive $\EEGL$ barrier, and stateful online \id{CarryTrace} resolution). Section~\ref{sec:main4} proves Main Theorem~4 (Proposition~9, bag-tied Eq.~(16) sparse SOS soundness, SDP block separation, and concrete witnesses $\mathrm{NV1}$--$\mathrm{NV5}$). Section~\ref{sec:formal} summarizes the Lean~4.36.0 verification architecture, pure-stdlib Zero-Float Python suite, explicitly preserved open boundaries, and AI-assistance disclosure. Appendix~\ref{app:encoding} records our formalization encoding and scope notes.
+
+% =====================================================================
+\section{Preliminaries and Formal Model}\label{sec:prelim}
+% =====================================================================
+
+We follow the definitions and numbering of Balada Gaggioli~\cite{balada2026}, matching \texttt{LiftedTreewidth/\allowbreak Statement.lean} verbatim. All graphs $G = (V, E)$ are finite, undirected, and simple (loopless, symmetric).
+
+\begin{definition}[Treewidth, minors, and elimination width; \cite{balada2026} Defs.~1, 4, Thm.~3]\label{def:tw-minor-elim}
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+  \item A \emph{tree decomposition} of $G = (V, E)$ is a pair $(T, \{B_t\}_{t \in V(T)})$ where $T$ is a finite nonempty tree ($|V(T)| = m \ge 1$) and $B_t \subseteq V$ satisfy: (i) $\bigcup_t B_t = V$ (vertex cover), (ii) every edge $uv \in E(G)$ lies in some bag $B_t$ (edge cover), and (iii) for every $v \in V$, the induced subgraph $T[\{t : v \in B_t\}]$ is connected (subtree connectivity). We write $\tw(G) \le w$ (\id{HasTreewidthLe G w}) if there exists a valid tree decomposition with $|B_t| \le w + 1$ for all $t$, and $\tw(G) = w$ (\id{TreewidthEq G w}) if $\tw(G) \le w$ and $\neg(\tw(G) \le w')$ for all $w' < w$.
+  \item A graph $H$ is a \emph{minor} of $G$, written $H \preceq_m G$ (\id{IsMinor H G}), if there exist nonempty, pairwise-disjoint, connected branch sets $\{M_u \subseteq V(G)\}_{u \in V(H)}$ such that $u_1 u_2 \in E(H)$ implies some $v_1 \in M_{u_1}, v_2 \in M_{u_2}$ with $v_1 v_2 \in E(G)$.
+  \item For a bijection $\pi : \{0, \dots, n - 1\} \xrightarrow{\sim} V$ (\id{EliminationOrdering}), define the iteratively filled graphs $G^{(0)} \coloneqq G$ and $G^{(i+1)} \coloneqq \mathrm{elimStep}(G^{(i)}, \pi(i))$, where $\mathrm{elimStep}(H, v)$ deletes $v$ (isolates $v$) and turns $N_H(v)$ into a clique. The \emph{elimination degree} of $\pi(i)$ is $d_i \coloneqq |N_{G^{(i)}}(\pi(i))|$, and the \emph{elimination width} is $\ew(G, \pi) \coloneqq \max_{0 \le i < n} d_i$ (with $\ew = 0$ if $n = 0$).
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Coupling instance, hub graph, and partial-sum lifting; \cite{balada2026} Defs.~6, 8, 11]\label{def:lifting}
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+  \item A \emph{coupling instance} $I = (\Gcore, \{h\}_{h \in K})$ on finite variable set $V$ and constraint index set $K$ ($|S| = |K| = k$) specifies a simple core graph $\Gcore$ on $V$ and, for each $h \in K$, a nonempty finite list of monomial terms $t = (c_t, \supp(t), \alpha_t)$ with $\alpha_t(v) > 0 \iff v \in \supp(t)$, such that every term support $\supp(t)$ induces a clique in $\Gcore$ (\id{CouplingInstance.Valid}). (See Appendix~\ref{app:encoding} for note~\texttt{m3} on $c_t \ne 0$.) Let $\var(h) \coloneqq \bigcup_{t \in h} \supp(t)$. The \emph{hub graph} $\Ghub(I)$ has vertex set $V \sqcup K$, retains $\Gcore$ on $V$, has no edges inside $K$, and connects hub $z_h$ to every $v \in \var(h)$.
+  \item A \emph{summation tree} $\mathcal{T}_h$ for constraint $h \in K$ (\id{SummationTree}) consists of $q \ge 2$ nodes with a root $\rho_h$, parent map $\mathrm{par}_h$ reaching $\rho_h$ from every node (with $\mathrm{par}_h(\rho_h) = \rho_h$), and a term assignment placing every term of $h$ at a unique node so that every leaf receives at least one term. A \emph{partial-sum lifting} $L = \{\mathcal{T}_h\}_{h \in K}$ introduces one auxiliary variable $s_{h,t}$ per non-root node $t \ne \rho_h$ ($\mathrm{Aux}(L) \coloneqq \bigsqcup_{h \in K} (V(\mathcal{T}_h) \setminus \{\rho_h\})$).
+  \item For each node $t \in V(\mathcal{T}_h)$, its \emph{node clique} $C_{h,t} \subseteq V \sqcup \mathrm{Aux}(L)$ consists of all variables appearing in terms assigned to $t$, $s_{h,t}$ (if $t \ne \rho_h$), and $s_{h,c}$ for all children $c$ of $t$. The \emph{lifted graph} $\Glift(I, L)$ has vertex set $V \sqcup \mathrm{Aux}(L)$ and edge set $E(\Gcore) \cup \bigcup_{h, t} E(K(C_{h,t}))$. We write $\wstar(I) = w$ (\id{OptimalLiftedWidthEq I w}) if some valid lifting $L$ satisfies $\tw(\Glift(I, L)) \le w$ and no valid $L$ satisfies $\tw(\Glift(I, L)) \le w'$ for any $w' < w$.
+\end{enumerate}
+\end{definition}
+
+We now record the self-contained graph-theoretic foundations proved in \texttt{LiftedTreewidth/\allowbreak Core.lean} (explicitly crediting~\cite{robertson1986,rose1970,bodlaender1998,balada2026}).
+
+\begin{proposition}[Foundations: minor monotonicity, elimination equivalence, median bags, and hub lower bound; \texttt{Core.lean}]\label{prop:core}
+Let $G$ be a finite simple graph.
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+  \item \emph{(Minor monotonicity, \cite[Theorem~3]{balada2026}; \id{hasTreewidthLe\_of\_isMinor}.)} If $H \preceq_m G$ and $\tw(G) \le w$, then $\tw(H) \le w$. In particular, if $K_{p} \preceq_m G$ then $\neg(\tw(G) \le p - 2)$ (so $\tw(G) \ge p - 1$ for $p \ge 1$).
+  \item \emph{(Elimination equivalence, \cite[Lemma~5]{balada2026}; \id{hasTreewidthLe\_iff\_exists\_elimWidth\_le}.)} Two vertices $u, v$ are adjacent in $G^{(i)}$ if and only if they are distinct, both have index $\ge i$ under $\pi$, and are joined by a walk in $G$ whose internal vertices all have index $< i$ (\id{elimGraph\_adj\_iff\_walk}). Consequently, $\tw(G) \le w$ if and only if there exists an elimination ordering $\pi$ with $\ew(G, \pi) \le w$. Moreover, $\delta(G) \le \tw(G)$ for nonempty $G$ (\id{minDegree\_le\_of\_hasTreewidthLe}).
+  \item \emph{(Helly clique-in-bag \& universal tree median; \id{exists\_bag\_of\_clique}, \id{exists\_tree\_median}, \id{median\_bag\_triangle}.)} In any valid tree decomposition $(T, \{B_t\})$ of $G$, every finite clique $C$ of $G$ lies inside some bag $B_t$. Given any three nonempty subtrees (in particular, three bags $t_1, t_2, t_3$ hosting cliques $C_1, C_2, C_3$), there exists a unique tree median $t^\star \in V(T)$ lying on all three pairwise paths in $T$. For any edge $uv \in E(G)$ with $u \in C_a, v \in C_b$ ($a \ne b$), $B_{t^\star}$ meets $\{u, v\}$; for any triangle $\{x, y, z\}$ with $x \in C_1, y \in C_2, z \in C_3$, $|B_{t^\star} \cap \{x, y, z\}| \ge 2$.
+  \item \emph{(Hub lower bound, \cite[Theorem~13]{balada2026}; \id{isMinor\_hubGraph\_liftedGraph}.)} For every valid coupling instance $I$ and valid partial-sum lifting $L$, $\Ghub(I) \preceq_m \Glift(I, L)$, and hence $\tw(\Glift(I, L)) \le w \implies \tw(\Ghub(I)) \le w$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~(a):} Given a minor model $\{M_u\}_{u \in V(H)}$ in $G$ and a valid tree decomposition $(T, \{B_t\})$ of $G$ with $|B_t| \le w + 1$, define $B'_t \coloneqq \{u \in V(H) : M_u \cap B_t \ne \emptyset\}$. Since the branch sets are pairwise disjoint, $|B'_t| \le |B_t| \le w + 1$. Nonemptiness of $M_u$ gives vertex cover; edge preservation gives edge cover; and connectedness of $G[M_u]$ implies that $\{t : M_u \cap B_t \ne \emptyset\} = \bigcup_{v \in M_u} \{t : v \in B_t\}$ is a union of overlapping connected subtrees of $T$, hence connected. For $K_p \preceq_m G$, part~(c) places $K_p$ inside some bag of size $\ge p$.
+
+\emph{Part~(b):} The walk characterization of $G^{(i)}$ follows by induction on $i$: eliminating $v = \pi(i)$ merges any two walks terminating at $v$ with internal vertices in $\{\pi(0), \dots, \pi(i-1)\}$ into a walk whose internal vertices lie in $\{\pi(0), \dots, \pi(i)\}$. Given $\pi$ of width $\le w$, define a tree on $\{0, \dots, n - 1\}$ with bag $B_i = \{\pi(i)\} \cup N_{G^{(i)}}(\pi(i))$ (size $\le w + 1$) and parent of $i < n - 1$ equal to $\min \{j > i : \pi(j) \in N_{G^{(i)}}(\pi(i))\}$ (or $n - 1$ if empty); each fill clique connects every $u \in B_i$ to its next occurrence, giving subtree connectivity. Conversely, given a tree decomposition $(T, \{B_t\})$ of width $\le w$ with $|V(G)| = n$, we induct on $n$: for $n = 0$ the claim is vacuous; for $n \ge 1$, either some vertex $v$ lies in a single leaf bag $B_\ell$ (so $|N_G(v)| \le |B_\ell \setminus \{v\}| \le w$ and eliminating $v$ first leaves every neighbor inside $B_\ell$, preserving validity of $(T, \{B_t \setminus \{v\}\})$ on $G^{(1)}$), or every vertex in $B_\ell$ also lies in the unique neighbor bag of leaf $\ell$, in which case deleting leaf $\ell$ shrinks $|V(T)|$ while keeping all axioms intact. In particular, the first eliminated vertex $\pi(0)$ has $\deg_G(\pi(0)) \le \ew(G, \pi) \le \tw(G)$, yielding $\delta(G) \le \tw(G)$.
+
+\emph{Part~(c):} Clique-in-bag proceeds by induction on $|V(T)|$: if a leaf bag $B_\ell$ contains $C$, we are done; otherwise some $v \in C \setminus B_\ell$ forces every $u \in C \cap B_\ell$ to also lie in the unique neighbor bag of $\ell$ (by edge cover of $uv$ and subtree connectivity), so deleting $\ell$ preserves a valid tree decomposition of $G$ on a smaller tree. For the tree median, taking the unique path $P_{12}$ between $t_1$ and $t_2$ and choosing the vertex $t^\star \in P_{12}$ closest to $t_3$ places $t^\star$ on all three pairwise paths $P_{12}, P_{23}, P_{13}$. If an edge $uv$ connects $u \in B_{t_a}$ to $v \in B_{t_b}$ ($a \ne b$), any bag $B_s$ covering $uv$ must sit in one of the components of $T - t^\star$; at most one of $t_a, t_b$ can share that component with $s$, so subtree connectivity forces the endpoint in the other component to enter $B_{t^\star}$. Applying this to a triangle $\{x, y, z\}$ covered by a bag $B_s$ (which lies in at most one component of $T - t^\star$, hence separates at least two of $t_1, t_2, t_3$ from $s$) forces at least two of $x, y, z$ into $B_{t^\star}$.
+
+\emph{Part~(d):} Map every $v \in V$ to the singleton $\{v\}$ and every hub $z_h$ ($h \in K$) to the auxiliary set $M_{z_h} \coloneqq \{s_{h,t} : t \in V(\mathcal{T}_h) \setminus \{\rho_h\}\}$. Because $|V(\mathcal{T}_h)| \ge 2$, $M_{z_h}$ is nonempty; distinct constraints use disjoint auxiliary sets; every non-root child $c$ of a non-root node $p$ shares node clique $C_{h,p}$ with $s_{h,p}$, and all children of $\rho_h$ share $C_{h,\rho_h}$, making $M_{z_h}$ connected in $\Glift(I, L)$ (\id{auxSet\_connected}). Finally, if $v \in \var(h)$ appears in a term assigned to node $t$, then either $t \ne \rho_h$ (so $v$ and $s_{h,t}$ share $C_{h,t}$) or $t = \rho_h$ (where $\rho_h$ has at least one child $c$ since $q \ge 2$, so $v$ and $s_{h,c}$ share $C_{h,\rho_h}$).
+\end{proof}
+
+% =====================================================================
+\section{Main Theorem 1: Simultaneous Triangle Minor, Universal Attainment \texorpdfstring{$G_{k,r}$}{G\_(k,r)}, and Open Problem~1}\label{sec:main1}
+% =====================================================================
+
+We first construct the concrete extremal families formalized in \texttt{LiftedTreewidth/Statement.lean} (\texttt{L242--L285}).
+
+\begin{definition}[Extremal families $G_{k,r}$, $G_{k,0}^{(\Kbar)}$, $H_k$, and $H_k^{+1}$]\label{def:gkr-hk}
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+  \item For $k \ge 1, r \ge 0$, let $V(H_k^{+r}) \coloneqq A \sqcup B \sqcup C \sqcup R$ where $A = \{a_0, \dots, a_{k-1}\}$, $B = \{b_0, \dots, b_{k-1}\}$, $C = \{c_0, \dots, c_{k-1}\}$, and $R = \{u_0, \dots, u_{r-1}\}$ ($3k + r$ variables). The core graph makes $A, B, C, R$ cliques and joins every $u \in R$ to all of $A \cup B \cup C$; the $k$ coupling constraints are $h_j(x) = a_j + b_j + c_j$ ($j \in \{0, \dots, k - 1\}$). We write $H_k \coloneqq H_k^{+0}$ and $H_k^{+1} \coloneqq H_k^{+1}$ (\id{hkInstance k r}).
+  \item For $k \ge 1, r \ge 0$, extend $H_k^{+r}$ by three vertices $Q = \{q_1, q_2, q_3\}$ ($3k + 3 + r$ variables), joining $A$ completely to $\{q_2, q_3\}$, $B$ to $\{q_1, q_3\}$, $C$ to $\{q_1, q_2\}$, and $R$ to $Q$. Taking $Q \cong K_3$ yields $G_{k,r}$ (\id{gkrInstance k r true}); deleting the three edges inside $Q$ ($Q \cong \Kbar$) yields $G_{k,r}^{(\Kbar)}$ (\id{gkrInstance k r false}).
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Main Theorem~1; \id{MainTheorem1Spec}, \id{mainTheorem1Spec}]\label{thm:main1}
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+  \item \emph{(Simultaneous triangle minor; \id{isMinor\_\allowbreak triangleOverlay\_\allowbreak liftedGraph}.)} Let $I = (\Gcore, \{h\}_{h \in K})$ be any valid coupling instance and let $a, b, c : K \to V$ select three pairwise-distinct variables $a_h, b_h, c_h \in \var(h)$ for each $h \in K$. Define $\Gdelta(I; a, b, c) \coloneqq \Gcore \cup \bigcup_{h \in K} K_3(a_h, b_h, c_h)$. Then for every valid partial-sum lifting $L$ of $I$,
+  \[
+    \Gdelta(I; a, b, c) \;\preceq_m\; \Glift(I, L),
+  \]
+  and consequently $\tw(\Glift(I, L)) \le w \implies \tw(\Gdelta(I; a, b, c)) \le w$ for every $w \in \N$.
+  \item \emph{(Universal attainment family $G_{k,r}$, resolving Open Problem~1; \id{optimalLiftedWidthEq\_gkr}.)} For every $k \ge 1$ and $r \ge 0$, $G_{k,r}$ is valid and satisfies
+  \[
+    \tw(\Ghub(G_{k,r})) = k + 2 + r
+    \qquad\text{and}\qquad
+    \wstar(G_{k,r}) = 2k + 2 + r = \tw(\Ghub(G_{k,r})) + |S|.
+  \]
+  \item \emph{(Structural necessity of $Q = K_3$; \id{treewidthEq\_\allowbreak hubGraph\_\allowbreak gkr\_\allowbreak indep}, \id{hasTreewidthLe\_\allowbreak gkr\_\allowbreak indep\_\allowbreak delta}.)} For every $k \ge 1$, $G_{k,0}^{(\Kbar)}$ is valid and preserves $\tw(\Ghub(G_{k,0}^{(\Kbar)})) = k + 2$, whereas its triangle overlay satisfies $\tw(\Gdelta(G_{k,0}^{(\Kbar)})) \le 2k + 1 < 2k + 2$.
+  \item \emph{(Sharp lower-regime families $H_k, H_k^{+1}$; \id{optimalLiftedWidthEq\_hk}.)} For every $k \ge 2$ (formalized with shifted $k' = k - 2 \in \N$), $H_k$ and $H_k^{+1}$ are valid and satisfy
+  \[
+    \tw(\Ghub(H_k)) = k,\quad \wstar(H_k) = 2k - 1,
+    \qquad
+    \tw(\Ghub(H_k^{+1})) = k + 1,\quad \wstar(H_k^{+1}) = 2k.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Proof idea.} Part~(a) contracts each summation tree $\mathcal{T}_h$ along its three edge-disjoint paths to the unique tree median $m_h$, keeping branch sets disjoint across distinct constraints. Parts~(b) and~(d) combine explicit width-optimal elimination orderings with the three-clique median-bag lower bound of Proposition~\ref{prop:core}(c). Part~(c) uses a minimum-degree $k + 2$ minor $G^\star$ for $\Ghub$ and an explicit $(k+2)$-bag path decomposition for $\Gdelta$.
+
+\emph{Part~(a):} Fix a valid lifting $L$ and, for each $h \in K$, choose nodes $t_a(h), t_b(h), t_c(h) \in V(\mathcal{T}_h)$ hosting terms containing $a_h, b_h, c_h$, respectively. Let $m_h \in V(\mathcal{T}_h)$ be the unique tree median of $(t_a(h), t_b(h), t_c(h))$ in the rooted tree $\mathcal{T}_h$ (Proposition~\ref{prop:core}(c)). The three paths $P_a(h), P_b(h), P_c(h)$ from $t_a(h), t_b(h), t_c(h)$ to $m_h$ are pairwise edge-disjoint (\id{tree\_median\_paths\_edges\_disjoint}). Every undirected tree edge $e = \{u, \mathrm{par}_h(u)\}$ of $\mathcal{T}_h$ determines a unique non-root endpoint $u$, hence a unique auxiliary variable $\alpha(e) = s_{h,u} \in \mathrm{Aux}(L)$ (\id{SummationTree.edge\_exists\_unique\_aux}). Assign to each $v \in V$ the branch set
+\[
+  M_v \;\coloneqq\; \{v\} \cup \bigcup_{\substack{h \in K,\; x \in \{a,b,c\} \\ x_h = v}} \bigl\{\alpha(e) : e \in E(P_x(h))\bigr\}.
+\]
+Since auxiliary variables are indexed by $(h, u)$ and the three paths $P_a(h), P_b(h), P_c(h)$ are edge-disjoint for each $h$ (and $a_h, b_h, c_h$ are pairwise distinct), the sets $\{M_v\}_{v \in V}$ are pairwise disjoint and nonempty. Along any path $P_x(h) = (u_0, u_1, \dots, u_\ell)$ with $u_0 = t_x(h)$ and $u_\ell = m_h$, $x_h$ shares node clique $C_{h, u_0}$ with $\alpha(u_0 u_1)$ and consecutive edge-auxiliaries $\alpha(u_{r-1} u_r), \alpha(u_r u_{r+1})$ share node clique $C_{h, u_r}$, so every $M_v$ induces a connected subgraph of $\Glift(I, L)$ (\id{walk\_edgeAux\_connected}). Edges of $\Gcore$ are preserved directly via $v \in M_v$. For any pair from $\{a_h, b_h, c_h\}$, say $(a_h, b_h)$, the last edge-auxiliary of $P_a(h)$ (or $a_h$ itself if $t_a(h) = m_h$) and the last edge-auxiliary of $P_b(h)$ (or $b_h$ itself if $t_b(h) = m_h$) both belong to node clique $C_{h, m_h}$, producing an edge between $M_{a_h}$ and $M_{b_h}$ in $\Glift(I, L)$. Thus $\Gdelta(I; a, b, c) \preceq_m \Glift(I, L)$, and Proposition~\ref{prop:core}(a) yields the treewidth implication.
+
+\emph{Part~(b):} For $\Ghub(G_{k,r})$, form a $(3k + 1)$-bag tree decomposition rooted at $B_{\mathrm{root}} \coloneqq Z \cup Q \cup R$ (size $k + 3 + r$), with three length-$k$ paths attached to $B_{\mathrm{root}}$—one per clique $S \in \{A, B, C\}$ with opposite core vertex $q_S \in \{q_1, q_2, q_3\}$—whose bags ($0 \le j < k$) are
+\[
+  B_{S, j} \;\coloneqq\; \{s_j, \dots, s_{k-1}\} \cup \{z_0, \dots, z_j\} \cup (Q \setminus \{q_S\}) \cup R
+\]
+of size $(k - j) + (j + 1) + 2 + r = k + 3 + r$, linked $B_{S, 0} \to B_{S, 1} \to \dots \to B_{S, k-1} \to B_{\mathrm{root}}$ (\id{hasTreewidthLe\_hubGraph\_gkr}; equivalently, eliminating $A, B, C$ in index order $0, \dots, k - 1$ gives $a_j$ exact filled neighborhood $\{a_{j+1}, \dots, a_{k-1}\} \cup \{z_0, \dots, z_j\} \cup \{q_2, q_3\} \cup R$ of size $k + 2 + r$, filling $Z$ into $K_k$, and symmetrically for $B$ and $C$). Every edge of $\Ghub(G_{k,r})$ is covered ($s_j z_j \in B_{S, j}$, $S$-clique in $B_{S, 0}$, $Q$-edges and $R$-joins in $B_{\mathrm{root}}$) and every vertex induces a connected subtree, proving $\tw(\Ghub(G_{k,r})) \le k + 2 + r$. For the matching lower bound, contract $B \cup \{q_1\} \cup \{z_0, \dots, z_{k-1}\}$ into a single branch set (connected since $B$ is a clique adjacent to $q_1$ and each $z_j$ is adjacent to $b_j \in B$) alongside the $k + 2 + r$ singletons $\{a_j\}$, $\{q_2\}$, $\{q_3\}$, $\{u_i\}$; every pair is adjacent (each $a_j$ is adjacent to $z_j$, $q_2$ is adjacent to $q_1$, $q_3$ is adjacent to $q_1$ and $B$, and $u_i$ is universal), yielding a $K_{k+3+r}$ minor (\id{isMinor\_complete\_hubGraph\_gkr}), so $\tw(\Ghub(G_{k,r})) = k + 2 + r$.
+
+For $\wstar(G_{k,r})$, let $L_1$ place $a_j, b_j$ at leaf $0$ (with auxiliary variable $s_j$) and $c_j$ at root $1$ for each $j \in \{0, \dots, k - 1\}$. In $\Glift(G_{k,r}, L_1)$, the explicit $(2k + 1)$-bag path tree decomposition on $\{0, \dots, 2k\}$ given by
+\begin{align*}
+  B_j &= \{a_j, \dots, a_{k-1}\} \cup \{b_0, \dots, b_j\} \cup \{s_0, \dots, s_j\} \cup \{q_2, q_3\} \cup R && (0 \le j < k), \\
+  B_{k+j} &= \{s_j, \dots, s_{k-1}\} \cup B \cup \{c_0, \dots, c_j\} \cup \{q_2, q_3\} \cup R && (0 \le j < k), \\
+  B_{2k} &= B \cup C \cup Q \cup R
+\end{align*}
+covers every clique of $\Glift(G_{k,r}, L_1)$ (leaf cliques $\{a_j, b_j, s_j\} \subseteq B_j$, root cliques $\{c_j, s_j\} \subseteq B_{k+j}$, $A \cup \{q_2, q_3\} \cup R \subseteq B_0$, and $B \cup C \cup Q \cup R = B_{2k}$), has contiguous interval support for every vertex, and satisfies $|B_j| = k + j + 4 + r \le 2k + 3 + r$ and $|B_{k+j}| = |B_{2k}| = 2k + 3 + r$, proving $\tw(\Glift(G_{k,r}, L_1)) \le 2k + 2 + r$ (\id{hasTreewidthLe\_\allowbreak lifted\_\allowbreak gkr}). Conversely, by Part~(a) every valid lifting $L$ contains $\Gdelta(G_{k,r})$ as a minor. In any valid tree decomposition $(T, \{B_t\})$ of $\Gdelta(G_{k,r})$, the three sets $C_1 = A \cup \{q_2, q_3\} \cup R$, $C_2 = B \cup \{q_1, q_3\} \cup R$, and $C_3 = C \cup \{q_1, q_2\} \cup R$ are cliques, hence lie in bags $B_{t_1}, B_{t_2}, B_{t_3}$. Let $t^\star$ be their tree median (Proposition~\ref{prop:core}(c)). Every $u \in R$ lies in $C_1 \cap C_2 \cap C_3$, so $R \subseteq B_{t^\star}$ ($r$ vertices). Each of the $k$ pairwise-disjoint constraint triangles $\{a_j, b_j, c_j\}$ has one vertex in each $C_i$, so $|B_{t^\star} \cap \{a_j, b_j, c_j\}| \ge 2$ ($2k$ vertices). Finally, each of $q_1 \in C_2 \cap C_3$, $q_2 \in C_1 \cap C_3$, and $q_3 \in C_1 \cap C_2$ lies in two of the three bags, so subtree connectivity forces $\{q_1, q_2, q_3\} \subseteq B_{t^\star}$ ($3$ vertices). Since $R$, $Q$, and $\{a_j, b_j, c_j\}$ are pairwise disjoint, $|B_{t^\star}| \ge 3 + 2k + r$, proving $\tw(\Gdelta(G_{k,r})) \ge 2k + 2 + r$ (\id{not\_\allowbreak hasTreewidthLe\_\allowbreak gkr\_\allowbreak delta}) and hence $\wstar(G_{k,r}) = 2k + 2 + r$.
+
+\emph{Part~(c):} Deleting the $Q$-edges only removes edges from $\Ghub(G_{k,0})$, so $\tw(\Ghub(G_{k,0}^{(\Kbar)})) \le k + 2$. For the lower bound: when $k = 1$, contracting $\{a_0, q_2\}, \{b_0, q_3\}, \{c_0, q_1\}, \{z_0\}$ yields a $K_4$ minor ($\tw \ge 3$); when $k \ge 2$, contracting each edge $\{a_j, z_j\}$ into a vertex $w_j$ while keeping $B, C, Q$ as singletons produces a $3k + 3$-vertex minor $G^\star$ in which every $w_j$ has neighbors $(W \setminus \{w_j\}) \cup \{b_j, c_j, q_2, q_3\}$ (degree $k + 3$), every $b_j$ has $(B \setminus \{b_j\}) \cup \{w_j, q_1, q_3\}$ (degree $k + 2$), every $c_j$ has $(C \setminus \{c_j\}) \cup \{w_j, q_1, q_2\}$ (degree $k + 2$), $q_1$ has $B \cup C$ ($2k \ge k + 2$), $q_2$ has $W \cup C$ ($2k \ge k + 2$), and $q_3$ has $W \cup B$ ($2k \ge k + 2$). Thus $\delta(G^\star) = k + 2$, so Proposition~\ref{prop:core}(a)--(b) gives $\tw(\Ghub(G_{k,0}^{(\Kbar)})) \ge k + 2$ (\id{not\_\allowbreak hasTreewidthLe\_\allowbreak hubGraph\_\allowbreak gkr\_\allowbreak indep}). On the other hand, on $\Gdelta(G_{k,0}^{(\Kbar)})$ there are no edges inside $Q$, so the $(k+2)$-bag path tree decomposition
+\begin{align*}
+  B_0 &= B \cup C \cup \{q_1\}, \qquad
+  B_{k+1} = A \cup B \cup \{q_2, q_3\}, \\
+  B_{j+1} &= B \cup \{c_j, \dots, c_{k-1}\} \cup \{a_0, \dots, a_j\} \cup \{q_2\} \qquad (0 \le j < k)
+\end{align*}
+satisfies vertex cover, edge cover (every triangle $\{a_j, b_j, c_j\}$ is contained in $B_{j+1}$), and interval subtree connectivity, with $\max_i |B_i| = 2k + 2$, giving $\tw(\Gdelta(G_{k,0}^{(\Kbar)})) \le 2k + 1$ (\id{hasTreewidthLe\_\allowbreak gkr\_\allowbreak indep\_\allowbreak delta}).
+
+\emph{Part~(d):} For $H_k^{+r}$ ($k \ge 2, r \in \{0, 1\}$), eliminating $A, B, C, R, Z$ yields $\tw(\Ghub) \le k + r$, while contracting $B \cup Z$ alongside the singletons of $A \cup R$ gives a $K_{k + r + 1}$ minor, so $\tw(\Ghub(H_k^{+r})) = k + r$. For $\wstar(H_k^{+r})$, the $1$-auxiliary lifting with elimination ordering $(s_0, \dots, s_{k-1}, c_0, \dots, c_{k-2}, a_{k-1}, b_{k-1}, c_{k-1}, a_0, \dots, a_{k-2}, b_0, \dots, b_{k-2}, R)$ achieves width $2k - 1 + r$ (\id{hasTreewidthLe\_lifted\_hk}). Conversely, in any tree decomposition of $\Gdelta(H_k^{+r})$, taking the median bag $B_{t^\star}$ of the three cliques $A \cup R$, $B \cup R$, $C \cup R$ captures all $r$ vertices of $R$ and at least $2$ vertices from each of the $k$ disjoint triangles $\{a_j, b_j, c_j\}$, forcing $|B_{t^\star}| \ge 2k + r$, i.e.\ $\tw(\Gdelta(H_k^{+r})) \ge 2k - 1 + r$ (\id{not\_hasTreewidthLe\_hk\_delta}).
+\end{proof}
+
+% =====================================================================
+\section{Main Theorem 2: Global \texorpdfstring{$\min(w+|S|, 2w)$}{min(w+|S|, 2w)} Bound, Static-Sort \texorpdfstring{$\GCL$}{GCL}, and Attainment Phase Transition}\label{sec:main2}
+% =====================================================================
+
+We formalize elimination-guided lifting along an elimination ordering $\pi$ of $\Ghub(I)$ directly in \texttt{LiftedTreewidth/Statement.lean} (\texttt{L329--L525}). At each step $s$, active \emph{pieces} $P = (B_P, \mathrm{sums}_P)$ track an uneliminated boundary $B_P \subseteq V \sqcup K$ and a partial map of open auxiliary nodes $\mathrm{sums}_P : K \rightharpoonup \mathrm{Aux}(L)$. Write $Q(P) \coloneqq B_P \cap V$ for the variable boundary and $J(P) \coloneqq \mathrm{dom}(\mathrm{sums}_P) \subseteq K$ for the open constraints carried by $P$.
+
+When eliminating $v = \pi(s)$, all pieces $P$ with $v \in B_P$ (call this list $\mathrm{adjPs}$) are binary-merged into a single accumulated piece $\mathrm{acc}$ via \id{ValidMergeStep} / \id{MergeReduce}: merging $P_1, P_2$ unites boundaries $B_{P_1} \cup B_{P_2}$ and, for every shared constraint $h \in J(P_1) \cap J(P_2)$, combines their open partial sums under a new parent (closing $h$ at $\rho_h$ if $v = z_h$ on the final close step) while emitting both child auxiliaries. If $v = x \in V$, every constraint $h$ whose first-eliminated term support contains $x$ (before $z_h$ is eliminated) assigns those terms to a fresh node (taking any existing open sum as child; note~\texttt{m2} in Appendix~\ref{app:encoding}), then $x$ is emitted. If $v = z_h$, constraint $h$ is closed at $\rho_h$. Standard \emph{Algorithm~1} (\id{Alg1Execution}) permits arbitrary binary merge order on $\mathrm{adjPs}$.
+
+\begin{definition}[Static-sort grouped subset-absorption close-last lifting ($\GCL$); \id{IsGCLMerge}, \id{GCLExecution}]\label{def:gcl}
+Given $\mathrm{adjPs} \ne []$ at step $v = \pi(s)$, \emph{static-sort $\GCL$} partitions $\mathrm{adjPs}$ into buckets $(s_1, B_1), \dots, (s_r, B_r)$ such that:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+  \item Every piece $p \in B_i$ satisfies $Q(p) \subseteq Q(s_i)$ and $J(p) \subseteq J(s_i)$ (grouping equal signatures and absorbing subset-dominated pieces).
+  \item Whenever $r \ge 2$, the representatives $(s_1, \dots, s_r)$ form a pairwise incomparable antichain under coordinatewise inclusion $(Q(s_a), J(s_a)) \subseteq (Q(s_b), J(s_b))$, sorted \emph{once statically} in descending order $|J(s_1)| \ge |J(s_2)| \ge \dots \ge |J(s_r)|$.
+  \item If $v \in V$ (no close), buckets are left-folded in order $B_1, B_2, \dots, B_r$. If $v = z_{h_c}$ ($r \ge 2$), the tail $B_2, \dots, B_r$ is left-folded first into $m_{\mathrm{tail}}$, $B_1$ is reduced internally to $m_1$, and $h_c$ is closed at a $2$-child root on the final merge of $m_{\mathrm{tail}}$ and $m_1$ (if $r = 1$, $h_c$ is closed on the final merge inside $B_1$).
+\end{enumerate}
+\end{definition}
+
+We also define the two concrete $w = 4, k = 5$ barrier objects (\texttt{Statement.lean}, \texttt{L302--L326}):
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item $\Gbar$ (\id{localBarrierGraph}) on $\{0, \dots, 13\}$ is the union of three cliques $L = \{0, 1, 2, 3, 4\}$, $R = \{5, 6, 7, 8, 9\}$, $O = \{10, 11, 12, 13\}$, the bridge edge $\{0, 5\}$, and four pairwise-disjoint triangles $\{1, 8, 10\}$, $\{2, 9, 11\}$, $\{3, 6, 12\}$, $\{4, 7, 13\}$.
+  \item $I_{\mathrm{crit}}$ (\id{critHubStepInstance}) has $8$ isolated core variables $\{0, \dots, 7\}$ and $5$ linear constraints on $\{0,1,2,3\}$, $\{0,1,2,4\}$, $\{0,1,3,5\}$, $\{0,2,3,6\}$, $\{1,2,3,7\}$.
+\end{itemize}
+
+\begin{theorem}[Main Theorem~2; \id{MainTheorem2Spec}, \id{mainTheorem2Spec}]\label{thm:main2}
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+  \item \emph{(Global $\min(w + |S|, 2w)$ sharpening of Theorem~16; \id{mainTheorem2a\_alg1}, \id{mainTheorem2a\_treewidth}.)} For every valid coupling instance $I$, every $w \ge 0$, and every elimination ordering $\pi$ of $\Ghub(I)$ with $\ew(\Ghub(I), \pi) \le w$, there exist a valid lifting $L$ and ordering $\pi'$ satisfying \id{Alg1Execution} with
+  \[
+    \ew(\Glift(I, L), \pi') \;\le\; \min\bigl(w + |K|,\, 2w\bigr).
+  \]
+  Consequently, $\tw(\Ghub(I)) \le w$ implies $\exists L$ valid with $\tw(\Glift(I, L)) \le \min(w + |K|, 2w)$.
+  \item \emph{(Static-sort $\GCL$ bounds; \id{mainTheorem2b\_gcl}.)} Under the same hypotheses, there exist a valid lifting $L$ and ordering $\pi'$ satisfying \id{GCLExecution} such that:
+  \begin{itemize}[leftmargin=*,itemsep=0pt]
+    \item $w = 0 \implies \ew(\Glift(I, L), \pi') = 0$; \quad $w = 1 \implies \le 2$; \quad $w = 2 \implies \le 3$; \quad $w = 3 \implies \le 5$;
+    \item for every $k = |K| \ge 2$ (Lean shifted $k' = k - 2$): $w = k \implies \le 2k - 1$, and $w = k + 1 \implies \le 2k$.
+  \end{itemize}
+  \item \emph{(Complete attainment phase-transition dichotomy; \id{mainTheorem2c\_\allowbreak ge2}, \id{mainTheorem2c\_\allowbreak one}.)}
+  For every $k \ge 2$ and $w \in \N$, there exist $n \in \N$ and a valid instance $I$ on $\operatorname{Fin} n$ with $k$ constraints satisfying $\tw(\Ghub(I)) = w$ and $\wstar(I) = w + k$ if and only if $w \ge k + 2$. For $k = 1$, such an instance exists if and only if $w \ge 1$.
+  \item \emph{(Exact $w = 4, k = 5$ local merge barrier; \id{mainTheorem2d\_barrier}.)} $\tw(\Gbar) = 8$. Furthermore, $I_{\mathrm{crit}}$ is valid and admits an ordering $\pi$ with $\ew(\Ghub(I_{\mathrm{crit}}), \pi) = 4$ such that every valid \id{Alg1Execution} along $\pi$ has $\ew(\Glift, \pi') \ge 8$, while a valid \id{GCLExecution} along $\pi$ achieves exact width $8$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Proof idea.} We execute a parameterized non-dependent EGL simulator (\id{runRawEGLState}) over any merge policy, proving invariant \id{HubCompInv} ($|B_P| \le w$ and $z_h \in B_P \iff h \in J(P)$). A separator-based degree lemma reduces the entire elimination width of $\Glift(I, L)$ to a pure local \id{Finset} merge cost at each step. Standard left-fold gives $\min(w + |K|, 2w)$; $\GCL$'s antichain compression shaves $1$ off the local cost whenever $w \in \{2, 3, k, k+1\}$.
+
+\emph{Part~(a):} Along $\pi$ of width $\le w$, \id{runRawEGLState} maintains a list of vertex-disjoint connected components of the already-eliminated subgraph of $\Ghub(I)$ whose uneliminated neighborhoods are the piece boundaries $B_P$. Because the last-eliminated vertex of a component had at most $w$ uneliminated neighbors in the filled graph $\Ghub^{(s)}$, invariant \id{HubCompInv.boundary\_card\_le} ensures $|B_P| = |Q(P)| + |J(P)| \le w$ for every active piece $P$, and the intra-term clique axiom of Definition~\ref{def:lifting}(a) ensures $h \in J(P) \iff z_h \in B_P$ (\id{EGLCore.lean}--\id{EGLBounds.lean}). When eliminating $v = \pi(s)$, let $B_{\mathrm{out}} \coloneqq N_{\Ghub^{(s)}}(v)$ be the uneliminated neighborhood of $v$, so $|B_{\mathrm{out}}| \le w$ (and on a hub step $v = z_{h_c}$, the root-term variable set $\overline{M}$ of $h_c$ satisfies $\overline{M} \subseteq B_{\mathrm{out}} \cap V$). Every adjacent piece $P \in \mathrm{adjPs}$ contains $v$ and satisfies $B_P \subseteq \{v\} \cup B_{\mathrm{out}}$, so every intermediate union $B_1 \cup B_2 \subseteq \{v\} \cup B_{\mathrm{out}}$ satisfies $|B_1 \cup B_2| \le w + 1$.
+
+By \id{elimDegree\_le\_of\_separator} and \id{mergeTwoRaw\_elimDegree\_le} (\id{EGLWidth.lean}), when merging left boundary $B_1 = Q_1 \sqcup J_1$ with right boundary $B_2 = Q_2 \sqcup J_2$ (shared constraints $\mathrm{shared} \coloneqq J_1 \cap J_2$), every emitted child auxiliary has elimination degree bounded by \id{localMergeCost}$(B_1, B_2, \overline{M}, \mathrm{closeH})$, which is $0$ if $\mathrm{shared} = \emptyset$ and otherwise equals:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Non-closing merge} ($\mathrm{closeH} = \mathrm{none}$ or $h_c \notin \mathrm{shared}$):
+  $\max\bigl(|B_2| + 1,\; |B_1 \cup B_2| + |\mathrm{shared}| - 1\bigr)$.
+  \item \emph{Close-last merge} ($\mathrm{closeH} = \mathrm{some}\,h_c$ with $h_c \in \mathrm{shared}$):
+  \[
+    \max\left\{
+    \begin{aligned}
+      &|Q_2 \cup \overline{M}| + |J_2 \setminus \{h_c\}| + 1, \\
+      &|Q_1 \cup Q_2 \cup \overline{M}| + |(J_1 \cup J_2) \setminus \{h_c\}| + |\mathrm{shared} \setminus \{h_c\}|
+    \end{aligned}
+    \right\}.
+  \]
+\end{itemize}
+The $-1$ in a non-closing merge reflects that at least one shared constraint already has one child emitted (leaving at most $|\mathrm{shared}| - 1$ double-counted fibers alongside $B_1 \cup B_2$); on a close-last merge, both children of $h_c$ vanish into $\rho_{h_c}$, leaving $(Q_1 \cup Q_2 \cup \overline{M}) \sqcup ((J_1 \cup J_2) \setminus \{h_c\}) \subseteq B_{\mathrm{out}}$ (size $\le w$) plus at most $|\mathrm{shared} \setminus \{h_c\}|$ extra fibers. Since $|B_2| \le w$, $|B_1 \cup B_2| \le w + 1$, and $|\mathrm{shared}| \le \min(|J_2|, |K|) \le \min(w, |K|)$, every non-closing merge has cost at most $(w + 1) + \min(w, |K|) - 1 = \min(w + |K|, 2w)$ (and $|B_2| + 1 \le w + 1 \le \min(w + |K|, 2w)$ for $w \ge 1, |K| \ge 1$), while every close-last merge has cost at most $w + \min(w - 1, |K| - 1) = \min(w + |K| - 1, 2w - 1)$ (\id{EGLMain2a.lean}). Variable emissions likewise have degree $\le |B_{\mathrm{out}}| \le w$ (and when $w = 0$, $\mathrm{adjPs} = []$ and every auxiliary has degree $0$). Converting $\tw(\Ghub) \le w$ to $\ew(\Ghub, \pi) \le w$ via Proposition~\ref{prop:core}(b) yields the treewidth bound.
+
+\emph{Part~(b):} Under $\GCL$ (\id{GCL.lean}), let $s_1, \dots, s_r$ be the incomparable bucket representatives sorted statically with $|J(s_1)| \ge \dots \ge |J(s_r)|$. Every internal bucket merge absorbs $q$ with $B_q \subseteq B_{s_i}$, so $B_{s_i} \cup B_q = B_{s_i}$ has size $|B_{s_i}| \le w$ (rather than $w + 1$): hence non-closing internal merges cost at most $\max(|B_q| + 1, |B_{s_i}| + |\mathrm{shared}| - 1) \le \min(w + |K| - 1, 2w - 1)$ whenever $w \ge 2, |K| \ge 2$ (and $\le 2$ for $w = 1$), while any closing merge (either at $r = 1$ or on the final close-last merge of $m_{\mathrm{tail}}$ and $m_1$ at $v = z_{h_c}$) already achieves $\le \min(w + |K| - 1, 2w - 1)$ by Part~(a) (\id{gcl\_close\_cost}). It remains to bound non-closing cross-bucket merges of an accumulated boundary $B_1 \subseteq \{v\} \cup B_{\mathrm{out}}$ with representative $s_j$ ($|B_1 \cup B_{s_j}| \le w + 1$):
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item For $w = 0$: width $= 0$; for $w = 1$: $\min(1 + |K|, 2) \le 2$.
+  \item \emph{Variable step $v = x \in V$ ($j \ge 2$):} Since $x \in Q(s_j)$ occupies one slot of $B_{s_j}$ ($|B_{s_j}| \le w$), we immediately have $|\mathrm{shared}| \le |J(s_j)| \le w - 1$, giving cost $\le (w + 1) + (w - 1) - 1 = 2w - 1$ for every $w \ge 2$ (covering $w = 2 \Rightarrow \le 3$, $w = 3 \Rightarrow \le 5$, and $w = k \Rightarrow \le 2k - 1$). For $|K| = k \ge 2$ and $w = k + 1$, if $|\mathrm{shared}| = k$ then $J(s_j) = K$ and descending sort forces $J(s_1) = K$; since $|B_{s_j}| \le k + 1$ and $x \in Q(s_j)$, we get $Q(s_j) = \{x\} \subseteq Q(s_1)$, yielding $B_{s_j} \subseteq B_{s_1}$ and contradicting antichain incomparability. Thus $|\mathrm{shared}| \le k - 1$ and cost $\le (w + 1) + (k - 1) - 1 = w + k - 1 = 2k$.
+  \item \emph{Non-final hub step $v = z_{h_c}$ ($r \ge 3$, merging $B_1$ with $s_j$ for $j \ge 3$):} The stripped boundaries $B_{s_i} \setminus \{z_{h_c}\} \subseteq B_{\mathrm{out}}$ form an antichain of size $r \ge 3$ inside the $\le w$-element set $B_{\mathrm{out}}$. For $w \le 2$, no three pairwise-incomparable subsets of a $\le 2$-element set exist (\id{no\_three\_incomparable\_of\_card\_le\_two}), so $r \le 2$ and no non-final cross-bucket merge occurs ($w = 2 \Rightarrow \le 3$). For $w = 3$, no four pairwise-incomparable subsets of a $\le 3$-element set exist (\id{no\_\allowbreak four\_\allowbreak incomparable\_\allowbreak of\_\allowbreak card\_\allowbreak le\_\allowbreak three}), forcing $r = 3$; thus the sole non-final merge pairs $B_1 = B_{s_2}$ with $B_{s_3}$, whose incomparability forces $|B_{s_2} \cap B_{s_3}| < |B_{s_3}| \le 3$, so $|\mathrm{shared}| \le 2$ and cost $\le (3 + 1) + 2 - 1 = 5$. For $|K| = k \ge 2$ and $w = k$, $|\mathrm{shared}| = k$ would force $J(s_j) = J(s_1) = K$ and $Q(s_j) = \emptyset$ (since $|B_{s_j}| \le k$), giving $B_{s_j} \subseteq B_{s_1}$, contradiction; hence $|\mathrm{shared}| \le k - 1$ and cost $\le 2k - 1$. For $|K| = k \ge 2$ and $w = k + 1$, $|\mathrm{shared}| = k$ would force $J(s_1) = J(s_2) = J(s_j) = K$ by descending sort, whence incomparability and $|B_{s_i}| \le k + 1$ force three distinct singleton variable boundaries $Q(s_1) = \{v_1\}$, $Q(s_2) = \{v_2\}$, $Q(s_j) = \{v_j\} \subseteq B_{\mathrm{out}}$ alongside the $k - 1$ hubs $K \setminus \{h_c\} \subseteq B_{\mathrm{out}}$, yielding $|B_{\mathrm{out}}| \ge 3 + (k - 1) = k + 2 > w$, contradiction; hence $|\mathrm{shared}| \le k - 1$ and cost $\le 2k$ (\id{gclPolicy\_\allowbreak step\_\allowbreak cost\_\allowbreak le}, \id{mainTheorem2b\_gcl}).
+\end{itemize}
+
+\emph{Part~(c):} For $k \ge 2$: if $w \ge k + 2$, taking $r = w - k - 2 \ge 0$ in Theorem~\ref{thm:main1}(b) gives $G_{k, r}$ (transported onto $\operatorname{Fin}(3k + 3 + r)$ via \id{optimalLiftedWidthEq\_mapCouplingInstance}) with $\tw(\Ghub) = w$ and $\wstar = w + k$. Conversely, if $w \le k + 1$, Part~(a) gives $\wstar \le 2w < w + k$ whenever $w \le k - 1$, while Part~(b) gives $\wstar \le w + k - 1 < w + k$ whenever $w \in \{k, k + 1\}$. For $k = 1$: at $w = 0$, Part~(b) forces $\wstar = 0 < 1$. For $w = 1$, three isolated variables with one constraint $v_0 + v_1 + v_2$ give $\Ghub = K_{1,3}$ ($\tw = 1$) and $\Gdelta = K_3$ ($\wstar = 2$, \id{optimalLiftedWidthEq\_k1W1}); for $w = 2$, adjoining one universal apex $u_0$ yields $\Ghub = K_{2,3}$ ($\tw = 2$) and $\Gdelta = K_4$ ($\wstar = 3$, \id{optimalLiftedWidthEq\_k1W2}); for $w \ge 3$, $G_{1, w - 3}$ gives $(w, w + 1)$ by Theorem~\ref{thm:main1}(b).
+
+\emph{Part~(d):} On $\Gbar$, the elimination ordering $(0, 5, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13)$ has exact width $8$ (\id{hasTreewidthLe\_localBarrierGraph}). Conversely, in any tree decomposition $(T, \{B_t\})$ of $\Gbar$, take the tree median $t^\star$ of bags hosting the three cliques $L, R, O$ (Proposition~\ref{prop:core}(c)): each of the four disjoint triangles $\{1, 8, 10\}, \{2, 9, 11\}, \{3, 6, 12\}, \{4, 7, 13\}$ contributes at least $2$ vertices to $B_{t^\star}$ ($8$ vertices), and the disjoint bridge edge $\{0, 5\}$ connecting $L$ to $R$ contributes at least $1$ vertex, forcing $|B_{t^\star}| \ge 9$ and $\tw(\Gbar) = 8$ (\id{treewidthEq\_localBarrierGraph}). On $I_{\mathrm{crit}}$, the ordering $\pi = (0, 1, 2, 3, z_0, 4, 5, 6, 7, z_1, z_2, z_3, z_4)$ has $\ew(\Ghub(I_{\mathrm{crit}}), \pi) = 4$ (\id{elimWidth\_critPi}): eliminating $0, 1, 2, 3$ creates four single-variable pieces carrying the four distinct $4$-element subsets of $\{z_0, z_1, z_2, z_3, z_4\}$ containing $z_0$. At step $z_0$, all four pieces are adjacent to $z_0$ and pairwise share at least $3$ constraints (including $z_0$); whichever two pieces merge first (and whichever second merge follows), the emitted auxiliaries at the final $4$-way merge step see a filled neighborhood of size at least $8$ (\id{alg1\_critPi\_elimWidth\_ge\_eight}), while Part~(b) gives a $\GCL$ execution of width $\le 2 \cdot 4 = 8$, hence exact width $8$.
+\end{proof}
+
+% =====================================================================
+\section{Main Theorem 3: Exact Star Suboptimality, Inductive \texorpdfstring{$\EEGL$}{EEGL} Barrier, and Open Problem~2}\label{sec:main3}
+% =====================================================================
+
+Let $I_{\mathrm{star}}(m, k)$ (\id{starInstance m k}) be the star core graph $K_{1,m}$ on center $c$ and leaves $\ell_0, \dots, \ell_{m-1}$ coupled by $k$ identical all-variable linear constraints $h_j(x) = x_c + \sum_{i=0}^{m-1} x_{\ell_i} \ge 0$ ($j \in \{0, \dots, k - 1\}$). To capture general connected-subset elimination schemes beyond a fixed ordering $\pi$, we define \id{EEGLDecomposition} (\texttt{Statement.lean}, \texttt{L526--L593}): a rooted tree $d$ of connected subsets $P_i \subseteq V(\Ghub)$ where each node attaches one vertex $v_i$ to pairwise-disjoint child pieces ($P_i = \{v_i\} \cup \bigcup_{c \in \ch(i)} P_c$), with external boundary $\partial P_i$ in $\Ghub$. A lifting $L$ with open-constraint representatives $\mathrm{rep}_i(h)$ \emph{adheres} to $d$ (\id{AdheresToEEGL}) if every open constraint $z_h \in \partial P_i$ has an auxiliary representative $\mathrm{rep}_i(h)$ that is incomparable (neither ancestor nor descendant in $\mathcal{T}_h$) across disjoint pieces; its filled graph $\Glift^{\mathrm{EEGL}}(L, d, \mathrm{rep})$ (\id{eeglFilledGraph}) adds a clique on the lifted boundary of each piece $P_i$.
+
+To formalize Balada Gaggioli's Open Problem~2 without trivializing online execution, \texttt{Statement.lean} (\texttt{L595--L734}) defines a strictly online state machine \id{CarryState} with five fields $(\mathrm{created}, \mathrm{activeLoc}, \mathrm{emittedV}, \mathrm{emittedA}, \mathrm{openVar})$ and four atomic transitions (\id{CarryAction}):
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+  \item \id{createNode}$(h, t, \mathrm{tIdxs}, \mathrm{cs}, \mathrm{loc})$: creates node $t$ of $\mathcal{T}_h$ at a term-anchored location $\mathrm{loc}$ (a variable in a term assigned to $t$, or hub $z_h$ iff $t$ is term-free), requiring every child $c \in \mathrm{cs}$ to be already created and currently located at $\mathrm{loc}$, enforcing single-variable opening ($\mathrm{openVar} \in \{\mathrm{none}, \mathrm{some}\,v\}$), consuming all children, and activating $s_{h,t}$ at $\mathrm{loc}$ if $t \ne \rho_h$.
+  \item \id{carry}$(h, a, \mathrm{target})$: moves an active auxiliary $s_{h,a}$ from its current location $\mathrm{src}$ to a strictly different unemitted $\mathrm{target} \ne \mathrm{src}$ (non-self-carry).
+  \item \id{emitAux}$(a)$: emits $a$ only after it has been created and consumed ($\mathrm{activeLoc}(a) = \mathrm{none}$).
+  \item \id{emitVar}$(v)$: emits $v$ only after every term containing $v$ has been created and zero active sums remain stranded at $v$, resetting $\mathrm{openVar} \coloneqq \mathrm{none}$.
+\end{enumerate}
+A trace is \emph{valid} (\id{ValidCarryTrace}) if it runs from the empty initial state to complete creation and emission matching $\pi'$. Its operational graph \id{carryTraceGraph} adds cliques solely from its \id{createNode} actions. The \emph{$1$-child leaf-to-leaf fragment} (\id{IsOneChildLeafCarry}) restricts every \id{createNode} to $|\mathrm{cs}| \le 1$ and every \id{carry} target to a star leaf $\ell_i$. Finally, $(L, \pi')$ is \emph{causally compatible} (\id{IsCausalCarryOrder}) if each node $(h, t)$ admits an anchored location and variable-window index $\mathrm{win}(h, t)$ respecting variable elimination order, parent monotonicity, and auxiliary consumption before emission.
+
+\begin{theorem}[Main Theorem~3; \id{MainTheorem3Spec}, \id{mainTheorem3Spec}]\label{thm:main3}
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+  \item \emph{(Exact star optimal lifted width; \id{mainTheorem3a}.)} For every $k \ge 1$ and $m \ge \max(3, k + 1)$, $I_{\mathrm{star}}(m, k)$ is valid and satisfies
+  \[
+    \tw(\Ghub(I_{\mathrm{star}}(m, k))) = k + 1
+    \qquad\text{and}\qquad
+    \wstar(I_{\mathrm{star}}(m, k)) = k + 2.
+  \]
+  \item \emph{(Universal $\mathrm{Alg.\,1}/\GCL$ suboptimality and inductive $\EEGL$ barrier; \id{mainTheorem3b\_alg1\_gcl}, \id{mainTheorem3b\_eegl}.)}
+  \begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+    \item For every $k \ge 2$ and $m \ge k + 1$, \emph{every} valid \id{Alg1Execution} on $I_{\mathrm{star}}(m, k)$ (along any $\pi$) satisfies $\ew(\Glift, \pi') \ge \min(m + 1, 2k)$, and there exists a valid \id{GCLExecution} attaining exact width $\min(m + 1, 2k)$.
+    \item For every $k \ge 2$ (Lean shifted $k' = k - 2 \in \N$) and $m \ge \max(k + 2, 2k - 1)$, every valid full-cover \id{EEGLDecomposition} $d$ of $\Ghub(I_{\mathrm{star}}(m, k))$ with maximum piece boundary $\le 2k - 1$ and every adhering valid $(L, \mathrm{rep})$ satisfy
+    \[
+      \Gdelta(H_k^{+1}) \;\preceq_m\; \Glift^{\mathrm{EEGL}}(I_{\mathrm{star}}(m, k), L, d, \mathrm{rep})
+      \qquad\text{and}\qquad
+      \tw\bigl(\Glift^{\mathrm{EEGL}}\bigr) \;\ge\; 2k.
+    \]
+  \end{enumerate}
+  \item \emph{(Strictly online \id{CarryTrace} resolution of Open Problem~2; \id{mainTheorem3c\_\allowbreak star}, \id{mainTheorem3c\_\allowbreak universal}.)}
+  \begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+    \item For every $k \ge 1$ and $m \ge \max(3, k + 1)$, there exist a valid lifting $L$, ordering $\pi'$, and action trace satisfying \id{ValidCarryTrace} and \id{IsOneChildLeafCarry} with $\mathrm{carryTraceGraph} = \Glift(L)$ and $\ew(\Glift(L), \pi') = k + 2 = \wstar$.
+    \item For every valid instance $I$, valid lifting $L$, and ordering $\pi'$ satisfying \id{IsCausal\allowbreak CarryOrder}$(I, L, \pi')$, there exists a constructive \id{ValidCarryTrace} with \id{carryTraceGraph} $= \Glift(L)$ and identical elimination width $\ew(\id{carryTraceGraph}, \pi') = \ew(\Glift(L), \pi')$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Proof idea.} For~(a), contracting one summation tree onto $K_3(\ell_0, \ell_1, \ell_2)$ and pairing remaining hubs with disjoint leaves gives a direct $K_{k+3}$ minor. For~(b)(i), case-splitting on the number $r$ of leaves eliminated before the first vertex in $S_{\mathrm{hub}} = \{c, z_0, \dots, z_{k-1}\}$ forces either an $(m+1)$-clique or a $2k$-degree merge. For~(b)(ii), three disjoint leaf pieces in a minimal hub-touching piece produce three $k$-cliques of incomparable auxiliaries joined to center $c$, forming an $H_k^{+1}$ minor. For~(c), carrying $k$ running sums $\ell_0 \to \ell_1 \to \dots \to \ell_{m-1}$ achieves $k + 2$, and slicing nodes by $\mathrm{varWindow}$ realizes any causal $(L, \pi')$.
+
+\emph{Part~(a):} Eliminating leaves $\ell_0, \dots, \ell_{m-1}$ first (each of degree $k + 1$: center $c$ and $k$ hubs) followed by $S_{\mathrm{hub}} = \{c, z_0, \dots, z_{k-1}\}$ ($k + 1$ vertices) gives $\tw(\Ghub) \le k + 1$, while the $k + 2$ branch sets $\{c\}, \{\ell_k\}, \{z_0, \ell_0\}, \dots, \{z_{k-1}, \ell_{k-1}\}$ form a $K_{k+2}$ minor (\id{treewidthEq\_hubGraph\_star}). For $\wstar \ge k + 2$, fix any valid lifting $L$. Apply the single-constraint triangle minor (Theorem~\ref{thm:main1}(a) on $h_0$ with $\ell_0, \ell_1, \ell_2$) to obtain three disjoint connected branch sets $M_{\ell_0}, M_{\ell_1}, M_{\ell_2}$ in $V \sqcup \mathrm{Aux}_{h_0}(L)$ inducing $K_3$ and adjacent to $c$. Because $m \ge \max(3, k + 1)$, there remain $k - 2$ distinct leaves $\ell_3, \dots, \ell_k$ (when $k \ge 2$); form the $k + 3$ branch sets $\{c\}, M_{\ell_0}, M_{\ell_1}, M_{\ell_2}$, $\{ \ell_{j+2} \} \cup \mathrm{Aux}_{h_j}(L)$ for $1 \le j \le k - 2$, and $\mathrm{Aux}_{h_{k-1}}(L)$ (for $k = 1$, just $\{c\}, M_{\ell_0}, M_{\ell_1}, M_{\ell_2}$ giving $K_4$). Every pair is adjacent in $\Glift(L)$ since each $\mathrm{Aux}_{h_j}(L)$ touches $c$ and every leaf, yielding a $K_{k+3}$ minor (\id{isMinor\_complete\_lifted\_star}) and $\wstar \ge k + 2$. The matching upper bound $k + 2$ follows from the leaf-to-leaf running-sum lifting (\id{starRunningLifting\_valid}, \id{elimWidth\_starRunning\_eq}) proved in Part~(c)(i).
+
+\emph{Part~(b)(i):} Let $r \in \{0, \dots, m\}$ be the number of leaves eliminated by $\pi$ before the first vertex $u^\star \in S_{\mathrm{hub}} = \{c, z_0, \dots, z_{k-1}\}$.
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item If $r = 0$: $u^\star$ is eliminated first with all $m$ leaves still uneliminated. If $u^\star = c$, then $c$ is adjacent to all $m$ leaves (and its active auxiliary nodes); if $u^\star = z_h$, closing $h$ over all $m + 1$ uneliminated variables forces a filled clique on all $m$ leaves plus $c$, giving degree $\ge m + 1 \ge \min(m + 1, 2k)$ (\id{star\_alg1\_lower\_r0}).
+  \item If $r = 1$: after eliminating one leaf $\ell$, the single piece $P_\ell$ has boundary $S_{\mathrm{hub}}$ and carries $k$ open auxiliaries $a_0, \dots, a_{k-1}$. At step $u^\star \in S_{\mathrm{hub}}$, if $u^\star = c$ then $c$ sees all $m - 1$ remaining leaves plus all $k$ open auxiliaries, giving degree $\ge m - 1 + k \ge \min(m + 1, 2k)$; if $u^\star = z_h$, closing $z_h$ links $a_h$ to all $m - 1$ remaining leaves and $c$, while if $c$ follows later the remaining leaves and auxiliaries still force degree $\ge \min(m + 1, 2k)$ (\id{star\_alg1\_lower\_r1}).
+  \item If $r \ge 2$: the first $r$ leaves have no edges between them in $\Ghub$, so eliminating them creates $r$ disjoint singleton pieces $P_1, \dots, P_r$, each carrying $k$ open auxiliaries and having identical boundary $S_{\mathrm{hub}}$ (\id{star\_alg1\_leaf\_prefix}). At step $u^\star$, all $r \ge 2$ pieces are adjacent to $u^\star$ and must undergo a binary merge reduction. On the very first binary merge of two pieces $P_a, P_b$, all $k$ constraints are shared, emitting $2k$ child auxiliaries while $u^\star$ and the other $k$ vertices of $S_{\mathrm{hub}}$ remain uneliminated. Even if $u^\star = z_h$ closes one constraint on a $2$-piece merge, the first emitted auxiliary sees all $k$ other open auxiliaries of $P_a \cup P_b$ plus the $k$ uneliminated variables/parent auxiliaries in the separator, forcing elimination degree $\ge 2k \ge \min(m + 1, 2k)$ (\id{star\_first\_merge\_lower}, \id{star\_alg1\_lower\_rge2}).
+\end{itemize}
+Matching $\GCL$ upper bounds are achieved by \id{gcl\_star\_hubsFirst\_le} (eliminating hubs/center first, width $\le m + 1$) and \id{gcl\_star\_leavesFirst\_le} (eliminating all leaves first, width $\le 2k$), yielding exact $\min(m + 1, 2k)$.
+
+\emph{Part~(b)(ii):} Fix $k = k' + 2 \ge 2$ and $m \ge \max(k + 2, 2k - 1)$, and let $d$ be any valid full-cover \id{EEGLDecomposition} of $\Ghub(I_{\mathrm{star}}(m, k))$ with $|\partial P_i| \le 2k - 1$. Among all pieces intersecting $S_{\mathrm{hub}} = \{c, z_0, \dots, z_{k-1}\}$ (nonempty since $P_{\mathrm{root}}$ covers all vertices), choose a piece $P_{i^\star}$ of minimum cardinality $|P_{i^\star}|$ (\id{eegl\_star\_three\_disjoint\_leaf\_pieces}). Every child piece $P_c$ of $i^\star$ has $|P_c| < |P_{i^\star}|$, hence is disjoint from $S_{\mathrm{hub}}$; because leaves form an independent set in $\Ghub$, every connected piece disjoint from $S_{\mathrm{hub}}$ is a singleton leaf $\{\ell_j\}$ with boundary $S_{\mathrm{hub}}$. Consequently $v_{i^\star} \in S_{\mathrm{hub}}$, the set $L_{\mathrm{in}}$ of leaves inside $P_{i^\star}$ satisfies $|L_{\mathrm{in}}| \le |\ch(i^\star)|$, and every external leaf in $L_{\mathrm{out}} \coloneqq L \setminus L_{\mathrm{in}}$ (size $m - |L_{\mathrm{in}}|$) lies in $\partial P_{i^\star}$ (being adjacent to $v_{i^\star}$).
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item If $v_{i^\star} = c$, then all $k$ hubs $z_h$ lie outside $P_{i^\star}$ and are adjacent to $c$, so $L_{\mathrm{out}} \sqcup \{z_0, \dots, z_{k-1}\} \subseteq \partial P_{i^\star}$, giving $(m - |L_{\mathrm{in}}|) + k \le 2k - 1$. Since $m \ge k + 2$, this forces $|\ch(i^\star)| \ge |L_{\mathrm{in}}| \ge m - k + 1 \ge 3$.
+  \item If $v_{i^\star} = z_{h_0}$, then $c \in \partial P_{i^\star}$ is adjacent to $z_{h_0}$. If $\ch(i^\star) = \emptyset$, then $|L_{\mathrm{in}}| = 0$ and $\{c\} \sqcup L_{\mathrm{out}} \subseteq \partial P_{i^\star}$ has size $m + 1 \ge 2k > 2k - 1$, a contradiction. Hence $\ch(i^\star) \ne \emptyset$, so $P_{i^\star}$ contains some leaf $\ell_{j_1}$ adjacent to every remaining hub $z_h$ ($h \ne h_0$). Thus $L_{\mathrm{out}} \sqcup (\{c\} \cup \{z_h : h \ne h_0\}) \subseteq \partial P_{i^\star}$, again giving $(m - |L_{\mathrm{in}}|) + k \le 2k - 1$ and $|\ch(i^\star)| \ge |L_{\mathrm{in}}| \ge m - k + 1 \ge 3$.
+\end{itemize}
+Therefore $i^\star$ has three pairwise-disjoint singleton leaf child pieces $P_{c_1}, P_{c_2}, P_{c_3}$ whose boundaries each equal $S_{\mathrm{hub}}$. By \id{AdheresToEEGL}, for each constraint $h \in \operatorname{Fin} k$, the three representatives $a_h = \mathrm{rep}_{c_1}(h)$, $b_h = \mathrm{rep}_{c_2}(h)$, $c_h = \mathrm{rep}_{c_3}(h)$ are pairwise incomparable in $\mathcal{T}_h$. In $\Glift^{\mathrm{EEGL}}$, each piece $P_{c_j}$ fills its lifted boundary into a clique, making $A = \{a_h\}$, $B = \{b_h\}$, $C = \{c_h\}$ three $k$-cliques all completely joined to the universal apex $c \in S_{\mathrm{hub}}$. Meanwhile, inside each summation tree $\mathcal{T}_h$, the three incomparable nodes $a_h, b_h, c_h$ connect via three edge-disjoint paths to their unique tree median (\id{summationTree\_three\_incomparable\_branches}), creating a triangle minor on $\{a_h, b_h, c_h\}$ using only auxiliary vertices of $\mathcal{T}_h$. Putting $\{c\}$ as the apex $u_0$ yields $\Gdelta(H_k^{+1}) \preceq_m \Glift^{\mathrm{EEGL}}$ (\id{mainTheorem3b\_eegl}), and Theorem~\ref{thm:main1}(d) forces $\tw(\Glift^{\mathrm{EEGL}}) \ge 2k$.
+
+\emph{Part~(c)(i):} For $I_{\mathrm{star}}(m, k)$ ($k \ge 1, m \ge \max(3, k + 1)$), build the $m$-node path summation tree $\mathcal{T}_h$ for each $h \in \operatorname{Fin} k$: node $0$ carries $x_{\ell_0}$ (leaf), node $i$ ($1 \le i \le m - 2$) carries $x_{\ell_i}$ with unique child $i - 1$, and root $m - 1$ carries $x_{\ell_{m-1}} + x_c$ with unique child $m - 2$. Execute the strictly online trace: create all $k$ nodes at $\ell_0$, carry $(s_{h,0})_{h}$ to $\ell_1$, emit $\ell_0$; for $i = 1, \dots, m - 2$, create all $k$ nodes at $\ell_i$ (consuming $s_{h, i-1}$), emit all $k$ consumed auxiliaries $s_{h, i-1}$, carry $(s_{h, i})_{h}$ to $\ell_{i+1}$, and emit $\ell_i$; finally create all $k$ roots at $\ell_{m-1}$ (consuming $s_{h, m-2}$), emit $s_{h, m-2}$, emit $\ell_{m-1}$, and emit $c$. Every \id{createNode} has $|\mathrm{cs}| \le 1$, every \id{carry} targets a star leaf $\ell_{i+1} \ne \ell_i$, $\mathrm{openVar}$ never spans two variables simultaneously, \id{carryTraceGraph} equals $\Glift(L)$, and every vertex has elimination degree $\le k + 2$ (attained when eliminating $s_{h, i-1}$, seeing $\{c, \ell_i, s_{h, i}\}$ and the remaining $k - 1$ auxiliaries, totaling $k + 2$; \id{mainTheorem3c\_star}).
+
+\emph{Part~(c)(ii):} Given any valid $(I, L, \pi')$ satisfying \id{IsCausalCarryOrder} with witnesses $(\mathrm{loc}, \mathrm{win})$, partition all nodes $(h, t)$ by their window index $w \in \{0, \dots, |V|\}$ and all emitted auxiliaries by their window index $\mathrm{varWindow}(\pi', \pi'^{-1}(s_{h,a}))$. Within each window $w < |V|$ (anchored at the unique variable $v_w$ with $\mathrm{varWindow}(\pi', \pi'^{-1}(v_w)) = w$), execute: (1) hub-anchored nodes with $\mathrm{win} = w$ in bottom-up tree depth order (while $\mathrm{openVar} = \mathrm{none}$), carrying each ready child to its parent's location immediately before parent creation; (2) emit all auxiliaries whose emission position falls in window $w$ before $v_w$; (3) create all $v_w$-anchored nodes in bottom-up depth order (setting $\mathrm{openVar} = \mathrm{some}\,v_w$), carry every newly created non-root auxiliary away to its parent's location (distinct from $v_w$ whenever the parent lies in a later window or at a hub), and emit $v_w$ (resetting $\mathrm{openVar} = \mathrm{none}$). After the final variable window ($w = |V|$), create remaining hub-anchored nodes and emit remaining auxiliaries in exact $\pi'$ order. By \id{carryTraceGraph\_eq\_liftedGraph\_of\_valid}, the resulting trace satisfies \id{ValidCarryTrace}, reproduces $\Glift(I, L)$ identically, and achieves the exact same elimination width (\id{mainTheorem3c\_universal}).
+\end{proof}
+
+% =====================================================================
+\section{Main Theorem 4: Algebraic Exactness, Bag-Tied \texorpdfstring{Eq.~(16)}{Eq. (16)} Sparse SOS, and SDP Separation}\label{sec:main4}
+% =====================================================================
+
+For a coupling instance $I$ and lifting $L$, let $\mathrm{eval}_h(x) \coloneqq \sum_{t \in I.\mathrm{terms}(h)} t(x)$, $h_t(x) \coloneqq \sum_{\mathrm{assign}(i) = t} t_i(x)$, $E_{h,t}(x, s) \coloneqq s_{h,t} - \bigl(h_t(x) + \sum_{c \in \ch(t)} s_{h,c}\bigr)$ for $t \ne \rho_h$, and $R_h(x, s) \coloneqq h_{\rho_h}(x) + \sum_{c \in \ch(\rho_h)} s_{h,c}$. Given a tree decomposition $(T, \{C_\ell\}_{\ell \in \operatorname{Fin} m})$ of $\Glift(I, L)$, an objective $f : (V \to \R) \to \R$, local constraints $g_1, \dots, g_{n_{\mathrm{loc}}}$, and bound $\gamma \in \R$, a \emph{bag-tied sparse lifted SOS certificate} (\id{SparseLiftedSOSCert.Valid}, modeling~\cite[Eq.~(16)]{balada2026}; see Appendix~\ref{app:encoding} note~\texttt{m1}) consists of bag-supported SOS functions $\sigma_{0,\ell}, \sigma_{g, j, \ell}, \sigma_{R, h, \ell}, \tau_{v, \ell}$ (nonzero only on bags containing the respective constraint supports/root cliques/variables) and node-equation multipliers $\eta_{h,t}$ supported on a bag containing node clique $C_{h,t}$ such that for all $x : V \to \R$ and $s : \mathrm{Aux}(L) \to \R$ (with $z = (x, s)$),
+\begin{equation}\label{eq:sparse-sos}
+\begin{aligned}
+  f(x) - \gamma
+  &= \sum_{\ell} \sigma_{0,\ell}(z)
+  + \sum_{j,\ell} \sigma_{g,j,\ell}(z)\, g_j(x)
+  + \sum_{h,\ell} \sigma_{R,h,\ell}(z)\, R_h(x, s) \\
+  &\quad + \sum_{v,\ell} \tau_{v,\ell}(z)\bigl(1 - x_v^2\bigr)
+  + \sum_{h,\, t \ne \rho_h} \eta_{h,t}(z)\, E_{h,t}(x, s).
+\end{aligned}
+\end{equation}
+
+\begin{theorem}[Main Theorem~4; \id{MainTheorem4Spec}, \id{mainTheorem4Spec}]\label{thm:main4}
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+  \item \emph{(Proposition~9 exactness; \id{mainTheorem4a\_\allowbreak prop9}.)} For every valid coupling instance $I$, valid lifting $L$, and real vector $x : V \to \R$, there exists a \emph{unique} auxiliary vector $s^\star : \mathrm{Aux}(L) \to \R$ satisfying $E_{h,t}(x, s^\star) = 0$ for all $h \in K, t \ne \rho_h$; moreover, for this unique $s^\star$, $R_h(x, s^\star) = \mathrm{eval}_h(x)$ for every $h \in K$.
+  \item \emph{(Bag-tied Eq.~(16) sparse lifted SOS soundness and SDP separation; \id{mainTheorem4b\_\allowbreak sparseSOS\_\allowbreak sound}, \id{mainTheorem4b\_\allowbreak sdp\_\allowbreak block\_\allowbreak sep}.)}
+  \begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+    \item If a valid bag-tied sparse lifted SOS certificate~\eqref{eq:sparse-sos} exists on any valid tree decomposition $(T, \{C_\ell\})$ of $\Glift(I, L)$, then $f(x) \ge \gamma$ for every $x \in [-1, 1]^V$ satisfying $g_j(x) \ge 0$ and $\mathrm{eval}_h(x) \ge 0$.
+    \item For every $k \ge 1, r \ge 0$, and relaxation order $d \ge 1$, the minimum lifted PSD block dimension on $G_{k,r}$ strictly exceeds the hub lower-bound block dimension:
+    \[
+      \binom{k + 3 + r + d}{d} \;<\; \binom{2k + 3 + r + d}{d}.
+    \]
+  \end{enumerate}
+  \item \emph{(Concrete non-vacuity kernel witnesses $\mathrm{NV1}$--$\mathrm{NV5}$; \id{nv1\_gkr\_2\_0}--\id{nv5\_gkr\_2\_0\_sos\_witness}.)}
+  All concrete benchmarks are verified unconditionally inside the Lean~4 kernel: $\mathrm{NV1}$: $G_{2,0}$ has $(\tw_{\mathrm{hub}}, \wstar) = (4, 6)$; $\mathrm{NV2}$: $G_{3,0}$ has $(5, 8)$; $\mathrm{NV3}$: $H_2 (2, 3)$, $H_3 (3, 5)$, $H_2^{+1} (3, 4)$; $\mathrm{NV4}$: $K_{1,11}$ ($k = 3$: $\tw_{\mathrm{hub}} = 4$, $\wstar = 5$, every $\mathrm{Alg.\,1} \ge 6$) and $K_{1,7}$ ($k = 4$: $\tw_{\mathrm{hub}} = 5$, $\wstar = 6$, every $\mathrm{Alg.\,1} \ge 8$); and $\mathrm{NV5}$: on $G_{2,0}$ with $f(x) = h_0(x) + h_1(x) + x_{q_1}^2 + 1$, there exist a valid lifting $L$, a valid tree decomposition of $\Glift(L)$ with maximum bag size $\le 7$, and a valid bag-tied certificate~\eqref{eq:sparse-sos} certifying $f(x) \ge 1$ on the original feasible set, together with $\binom{7}{2} = 21 < 36 = \binom{9}{2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(a):} For each node $u$ of $\mathcal{T}_h$, define the subtree term sum $s^\star_{h,u} \coloneqq \sum_{i : \text{assign}(i) \preceq u} t_i(x)$ (summing over all descendants of $u$, including $u$ itself). Since every non-root child $c$ of $u$ partitions the proper descendants of $u$ into pairwise-disjoint subtrees, $s^\star_{h,u} = h_u(x) + \sum_{c \in \ch(u)} s^\star_{h,c}$ (\id{subtreeTermSum\_satisfies\_nodeEq}). Uniqueness follows by strong induction on the maximum distance from $u$ to a leaf (bottom-up tree height): any solution $s$ agrees with $s^\star$ at leaves and hence at every internal node (\id{nodeEq\_unique}). Finally, summing $E_{h,t}(x, s)$ over all $t \ne \rho_h$ cancels every auxiliary variable $s_{h,u}$ exactly once (appearing with $+1$ at $t = u$ and with $-1$ at $t = \mathrm{par}_h(u)$), yielding the exact telescoping identity
+\[
+  R_h(x, s) - \sum_{t \ne \rho_h} E_{h,t}(x, s) = \sum_{t \in V(\mathcal{T}_h)} h_t(x) = \mathrm{eval}_h(x)
+\]
+for arbitrary $(x, s)$ (\id{rootEval\_add\_nodeEq\_telescoping}), which specializes to $R_h(x, s^\star) = \mathrm{eval}_h(x)$ whenever $E_{h,t}(x, s^\star) = 0$.
+
+\emph{Part~(b):} Given any feasible $x \in [-1, 1]^V$ ($1 - x_v^2 \ge 0$, $g_j(x) \ge 0$, $\mathrm{eval}_h(x) \ge 0$), evaluate~\eqref{eq:sparse-sos} at $z^\star = (x, s^\star(x))$ from Part~(a). Every node-equation term $E_{h,t}(x, s^\star)$ vanishes, every root evaluation satisfies $R_h(x, s^\star) = \mathrm{eval}_h(x) \ge 0$, and every bag-SOS function is a finite sum of real squares, hence nonnegative. Therefore $f(x) - \gamma \ge 0$ (\id{mainTheorem4b\_sparseSOS\_sound}). For the SDP block separation, for any $n \ge 1$ and $d \ge 1$, Pascal's identity gives $\binom{n + 1 + d}{d} = \binom{n + d}{d} + \binom{n + d}{d - 1} > \binom{n + d}{d}$ since $\binom{n + d}{d - 1} \ge 1$; iterating $k \ge 1$ times from $n = k + 3 + r$ to $2k + 3 + r$ gives $\binom{k + 3 + r + d}{d} < \binom{2k + 3 + r + d}{d}$ (\id{mainTheorem4b\_sdp\_block\_sep}).
+
+\emph{Part~(c):} $\mathrm{NV1}$--$\mathrm{NV4}$ instantiate Main Theorems~1 and~3 directly at concrete parameters. For $\mathrm{NV5}$, equip $G_{2,0}$ with the $1$-auxiliary lifting $L_1$ ($s_j = a_j + b_j$, $R_j = s_j + c_j$) and the elimination tree decomposition of width $6$ (maximum bag size $7$, Example~\ref{ex:g20}). Choosing $\sigma_{0, \ell_{q_1}}(z) = x_{q_1}^2$ on a bag containing $q_1$ (and $0$ elsewhere), $\sigma_{R, h, \ell_h} \equiv 1$ on a bag containing the root clique $\{c_h, s_h\}$, $\tau \equiv 0$, and $\eta_{h, 0} \equiv -1$ on a bag containing the leaf clique $\{a_h, b_h, s_h\}$ yields the exact identity
+\[
+  f(x) - 1 = x_{q_1}^2 + R_0(x, s) + R_1(x, s) - E_{0,0}(x, s) - E_{1,0}(x, s),
+\]
+satisfying every bag-support and SOS condition of~\eqref{eq:sparse-sos} (\id{nv5\_gkr\_2\_0\_sos\_witness}), with $\binom{7}{2} = 21 < 36 = \binom{9}{2}$.
+\end{proof}
+
+% =====================================================================
+\section{Formal Verification, Exact Python Suite, Open Boundaries, and Disclosure}\label{sec:formal}
+% =====================================================================
+
+\subsection{Lean~4.36.0 + Mathlib4 formalization architecture}\label{subsec:lean}
+
+Every definition and theorem in Sections~\ref{sec:prelim}--\ref{sec:main4} is machine-checked in Lean~4.36.0 against pinned Mathlib4 \texttt{v4.36.0} (\texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}). All $18$ \texttt{.lean} files in the standalone repository carry Lean~4.36 \texttt{module} headers and compile with zero errors, zero warnings, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and zero \texttt{maxHeartbeats} overrides. Table~\ref{tab:modules} lists all $15$ strictly acyclic declaration modules plus the thin $29$-line root barrel.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Complete 15-module + barrel architecture of \texttt{LiftedTreewidth} (Lean~4.36.0 + Mathlib4 \texttt{v4.36.0}).}
+\label{tab:modules}
+\begin{tabular}{@{}r l r r >{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
+\toprule
+\# & Module (\texttt{LiftedTreewidth/}) & Lines & Src & Scope \\
+\midrule
+0 & \texttt{Statement.lean} & $987$ & $0$ & Proof-free Mathlib-only specs (\id{MainTheorem1Spec}--\id{4Spec}) \\
+1 & \texttt{Core.lean} & $1{,}752$ & $46$ & TD API, Thm.~3, Lem.~5 ($\leftrightarrow$), median bag, Thm.~13, Thm.~1a \\
+2 & \texttt{Attainment.lean} & $2{,}336$ & $27$ & $G_{k,r}$ (1b), $Q = \Kbar$ (1c), $H_k/H_k^{+1}$ (1d), \id{mainTheorem1\_\allowbreak proof} \\
+3 & \texttt{EGLCore.lean} & $1{,}923$ & $31$ & \id{RawPiece}, \id{MergeTree}, \id{HubCompInv}, merge summaries \\
+4 & \texttt{EGLProof.lean} & $2{,}191$ & $20$ & Macro-step invariant preservation and postconditions \\
+5 & \texttt{EGLBounds.lean} & $2{,}183$ & $36$ & Simulator soundness $\to$ \id{Alg1Execution} \& \id{GCLExecution} \\
+6 & \texttt{EGLWidth.lean} & $2{,}236$ & $31$ & Separator elimination-degree and merge-clique bounds \\
+7 & \texttt{EGLMain2a.lean} & $2{,}479$ & $12$ & Global $\min(w + |S|, 2w)$ sharpening (Main Thm.~2a) \\
+8 & \texttt{GCL.lean} & $1{,}402$ & $25$ & Static-sort grouped subset-absorption $\GCL$ (Main Thm.~2b) \\
+9 & \texttt{Main2cd.lean} & $2{,}105$ & $34$ & Attainment dichotomy (2c) \& $w = 4, k = 5$ barrier (2d) \\
+10 & \texttt{Star.lean} & $1{,}791$ & $32$ & Star $K_{1,m}$ exact $\wstar = k + 2$ (3a) \& $\GCL$ upper bounds \\
+11 & \texttt{StarCarry.lean} & $1{,}345$ & $15$ & Universal $\mathrm{Alg.\,1}/\GCL$ $\min(m + 1, 2k)$ lower bound (3b(i)) \\
+12 & \texttt{Carry.lean} & $2{,}080$ & $30$ & Inductive $\EEGL$ $H_{k'+2}^{+1}$ barrier (3b(ii)) \& \id{CarryTrace} (3c) \\
+13 & \texttt{AlgebraWitnesses.lean} & $593$ & $20$ & Prop.~9 (4a), bag-tied Eq.~(16) SOS \& SDP (4b), $\mathrm{NV1}$--$\mathrm{NV5}$ (4c) \\
+14 & \texttt{Master.lean} & $112$ & $6$ & All 4 headline specs \& \id{liftedTreewidthMaster} \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Subtotal (15 modules)}} & $\mathbf{25{,}515}$ & $\mathbf{365}$ & \textbf{491 kernel thms / 915 non-int / 3,233 total decls} \\
+--- & \texttt{LiftedTreewidth.lean} & $29$ & $0$ & Thin 0-declaration root barrel \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Human-auditable specification and multi-tier fail-closed kernel guard.}
+A referee need only inspect the single proof-free $987$-line ($57{,}175$-byte, $\le 1{,}000$-line / $100$\,KiB cap) file \texttt{LiftedTreewidth/\allowbreak Statement.lean} (SHA-256 \texttt{01c18391074fca59...}, mapped 1:1 to~\cite{balada2026} in \texttt{REVIEW\_GUIDE.md}). Automated verification (\texttt{.github/\allowbreak workflows/\allowbreak verify.yml}) runs: (i) Tier~0 standalone \texttt{.olean} isolation of \texttt{LiftedTreewidth.Statement} ($8$ explicit \texttt{public import Mathlib.*} lines, $0$ own-package imports, $0$ user theorems); (ii) Tier~1a/1b computability audit on $65$ definitions ($47$ graph, operational, and specification definitions under $\{\id{propext}, \allowbreak \id{Classical.choice}, \allowbreak \id{Quot.sound}\}$ and $18$ strictly choice-free discrete definitions under $\{\id{propext}, \allowbreak \id{Quot.sound}\}$); (iii) Tier~2 axiom audit on $77$ principal theorems across all $14$ proof modules; (iv) Tier~3 extended source guard confirming zero \texttt{unsafe}, \texttt{implemented\_by}, \texttt{extern}, \texttt{csimp}, \texttt{partial}, \texttt{initialize}, \texttt{run\_cmd}, \texttt{IO.}, \texttt{Lean.Elab}, \texttt{opaque}, \texttt{macro}, or \texttt{syntax} tokens across all $17$ non-exempt \texttt{.lean} files; (v) pure-stdlib \texttt{formalization.yaml} v0.4 cross-check; (vi) machine-checked \texttt{scripts/\allowbreak specification\_\allowbreak checks.lean} (zero \texttt{IO.}); and (vii) sequential independent kernel replay via \texttt{lake env leanchecker -v} across all $15$ declaration modules.
+
+\subsection{Pure-stdlib Zero-Float exact Python verification suite}\label{subsec:python}
+
+Our \texttt{verify/} suite (\id{verify\_lifted\_treewidth.py}, \id{test\_verify.py}, and \id{requirements.txt}) provides an independent exact computational cross-check using the \textbf{Python~3.10+ standard library only} under strict Zero-Float arithmetic (exact arbitrary-precision \texttt{int} and \texttt{fractions.Fraction}, zero float literals, zero true-division \texttt{/} operators, \texttt{max\_abs\_error = "0"}; \texttt{pytest} is optional for running the $7$ tests, completing in $< 2$\,s). It independently verifies exact subset-DP treewidth and minor models on $G_{k,r}$, $Q = \Kbar$, and $H_k/H_k^{+1}$; $156$ parameterized $\GCL$ stress instances; exact treewidth $8$ on $\Gbar$ and all $24$ prefix permutations of $I_{\mathrm{crit}}$; star optimal widths, $\mathrm{Alg.\,1}/\GCL$ gaps, and five negative state-machine violation tests on \id{CarryState}; and $50$ exact rational Proposition~9 telescoping checks, $25 + 25$ $\mathrm{NV5}$ SOS checks, and $120$ SDP block separations. (Preliminary exploratory scripts used for candidate discovery prior to formalization are not shipped as proof evidence.)
+
+\subsection{Explicitly preserved open boundaries}\label{subsec:open}
+
+The following five questions remain \textbf{open} and are not claimed:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Global maximum for $w \ge 4,\; |S| > w$:} Main Theorem~2 proves $2w - 1 \le \max \wstar(S) \le 2w < w + |S|$ whenever $|S| > w \ge 2$, sharp at $w \in \{2, 3\}$ with local barrier $8 = 2w$ at $w = 4, k = 5$. Whether a global coupling instance with $w \ge 4, |S| > w$ attains $\wstar(S) = 2w$ (or whether non-EGL global lifting always achieves $\le 2w - 1$) remains open.
+  \item \textbf{Minimum variable count for $(w = k + 2, \wstar = 2k + 2)$ attainment:} Our universal family $G_{k,0}$ uses $3k + 3$ variables ($9$ for $k = 2$); minimizing the variable count over all attainment instances remains open.
+  \item \textbf{Quantitative asymptotic convergence rates (\cite[\S 9, p.~25]{balada2026}):} Comparing quantitative convergence rates of lifted sparse moment--SOS hierarchies against dense or standard sparse relaxations lies outside our exact graph-theoretic and algebraic-soundness scope.
+  \item \textbf{Non-additive / low-rank coupling constraints (\cite[\S 9, p.~25]{balada2026}):} Coupling constraints requiring auxiliary variables beyond additive partial sums remain open.
+  \item \textbf{Strictly online lookahead-free carry synthesis on arbitrary non-star multi-constraint instances:} Beyond stars (Theorem~\ref{thm:main3}(c)(i), closed via $1$-child leaf-to-leaf carry) and exact causal-order realizability (Theorem~\ref{thm:main3}(c)(ii), taking a causally compatible pair $(L, \pi')$), synthesizing an optimal $(L, \pi')$ purely online from $(I, \pi)$ alone without lookahead on arbitrary non-star multi-constraint instances remains open.
+\end{enumerate}
+
+\subsection{AI-assistance and methodology disclosure}\label{subsec:disclosure}
+
+In the spirit of full scientific transparency, proof exploration, exact Python verification coding, Lean~4 formalization, and manuscript drafting were predominantly AI-assisted using Google Antigravity under the author's direction. The human author directed problem selection from~\cite{balada2026}, imposed zero-shortcut soundness and audit constraints, audited \texttt{LiftedTreewidth/Statement.lean} line-by-line against the rendered PDF of~\cite{balada2026} (\texttt{REVIEW\_GUIDE.md}), verified prior-art attribution separating classical graph-width and sparse-POP literature from our new resolutions, and enforced explicit disclosure of all Lean-vs-prose conventions and open boundaries. Every mathematical claim is independently checked by the Lean~4.36.0 kernel from the standard axioms $\{\id{propext}, \id{Classical.choice}, \id{Quot.sound}\}$.
+
+% =====================================================================
+\appendix
+\section{Formalization Encoding and Scope Notes}\label{app:encoding}
+% =====================================================================
+
+To keep the main text free of Lean syntax while maintaining complete transparency between prose and \texttt{LiftedTreewidth/Statement.lean} (detailed further in \texttt{REVIEW\_GUIDE.md} \S 5), we record four encoding and scope conventions:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Functional bag-tied SOS (\texttt{m1}, \id{IsBagSOS}):} \id{IsBagSOS C p} encodes finite sums of squares of real functions $q : (W \to \R) \to \R$ satisfying \id{DependsOnlyOn C q} rather than \texttt{MvPolynomial W $\R$}. This establishes exact soundness of the sparse lifted SOS certificate~\eqref{eq:sparse-sos} on any valid tree decomposition (\id{mainTheorem4b\_sparseSOS\_sound}), while Putinar/Lasserre asymptotic convergence (\cite[Theorem~20]{balada2026}) is not formalized; witness $\mathrm{NV5}$ instantiates genuine degree-$\le 2$ polynomials on bags of size $\le 7$.
+  \item \textbf{Fresh parent allocation in \id{EGLExecution} (\texttt{m2}):} On an active variable step where an open partial sum already exists for constraint $h$, \id{EGLExecution} allocates a fresh parent node rather than optionally absorbing terms in place. This preserves canonical tree structure and makes all upper bounds hold a fortiori without weakening any universal lower bound over \id{Alg1Execution}.
+  \item \textbf{Omission of $c_t \ne 0$ in \id{PolyTerm.Valid} (\texttt{m3}):} \id{PolyTerm.Valid} enforces exact exponent-support consistency while omitting $c_t \ne 0$ (\cite[Assumption~1]{balada2026}). All constructed extremal instances ($G_{k,r}, H_k, H_k^{+1}, I_{\mathrm{star}}, I_{\mathrm{crit}}$) use $c_t = 1$ (\id{linearTerm v 1}), and omitting $c_t \ne 0$ strictly strengthens every universal upper bound.
+  \item \textbf{Subtraction-free indexing ($k' = k - 2$) and \id{HasTreewidthLe}:} To avoid truncated $\N$ subtraction, treewidth is encoded via $|B_t| \le w + 1$ ($0 < m$ bags), and Clauses~(1d), (2b), and~(3b)(ii) quantify over shifted $k' = k - 2 \in \N$ ($k = k' + 2 \ge 2$, so $2k - 1 = 2k' + 3$ and $\max(k + 2, 2k - 1) = \max(k' + 4, 2k' + 3)$). Setting \texttt{genInjectivity false} and \texttt{genSizeOfSpec false} in \texttt{Statement.lean} keeps auxiliary declarations compact ($987$ lines, $229$ non-internal / $334$ total declarations).
+\end{enumerate}
+
+% =====================================================================
+\begin{thebibliography}{18}
+
+\bibitem{arnborg1987}
+S.~Arnborg, D.~G.~Corneil, and A.~Proskurowski,
+\emph{Complexity of finding embeddings in a $k$-tree},
+SIAM Journal on Algebraic and Discrete Methods \textbf{8} (1987), no.~2, 277--284.
+DOI: \href{https://doi.org/10.1137/0608024}{10.1137/0608024}.
+
+\bibitem{balada2026}
+L.~Balada Gaggioli,
+\emph{Restoring sparsity in polynomial optimization},
+preprint, \texttt{arXiv:2612.18189v1} [math.OC], December 2026 (36~pp.).
+DOI: \href{https://doi.org/10.48550/arXiv.2612.18189}{10.48550/arXiv.2612.18189}.
+
+\bibitem{blekherman2012}
+G.~Blekherman, P.~A.~Parrilo, and R.~R.~Thomas (eds.),
+\emph{Semidefinite Optimization and Convex Algebraic Geometry},
+MOS--SIAM Series on Optimization, Vol.~13, SIAM, Philadelphia, 2012.
+DOI: \href{https://doi.org/10.1137/1.9781611972290}{10.1137/1.9781611972290}.
+
+\bibitem{bodlaender1998}
+H.~L.~Bodlaender,
+\emph{A partial $k$-arboretum of graphs with bounded treewidth},
+Theoretical Computer Science \textbf{209} (1998), no.~1--2, 1--45.
+DOI: \href{https://doi.org/10.1016/S0304-3975(97)00228-4}{10.1016/S0304-3975(97)00228-4}.
+
+\bibitem{bodlaender1993}
+H.~L.~Bodlaender and R.~H.~M\"ohring,
+\emph{The pathwidth and treewidth of cographs},
+SIAM Journal on Discrete Mathematics \textbf{6} (1993), no.~2, 181--188.
+DOI: \href{https://doi.org/10.1137/0406014}{10.1137/0406014}.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+in \emph{Automated Deduction -- CADE~28}, Lecture Notes in Computer Science, Vol.~12699, Springer, Cham, 2021, pp.~625--635.
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{grimm2007}
+D.~Grimm, T.~Netzer, and M.~Schweighofer,
+\emph{A note on the representation of positive polynomials with structured sparsity},
+Archiv der Mathematik \textbf{89} (2007), no.~5, 399--403.
+DOI: \href{https://doi.org/10.1007/s00013-007-2234-z}{10.1007/s00013-007-2234-z}.
+
+\bibitem{lasserre2001}
+J.~B.~Lasserre,
+\emph{Global optimization with polynomials and the problem of moments},
+SIAM Journal on Optimization \textbf{11} (2001), no.~3, 796--817.
+DOI: \href{https://doi.org/10.1137/S1052623400366802}{10.1137/S1052623400366802}.
+
+\bibitem{lasserre2006}
+J.~B.~Lasserre,
+\emph{Convergent SDP-relaxations in polynomial optimization with sparsity},
+SIAM Journal on Optimization \textbf{17} (2006), no.~3, 822--843.
+DOI: \href{https://doi.org/10.1137/05064504X}{10.1137/05064504X}.
+
+\bibitem{lasserre2015}
+J.~B.~Lasserre,
+\emph{An Introduction to Polynomial and Semi-Algebraic Optimization},
+Cambridge Texts in Applied Mathematics, Vol.~52, Cambridge University Press, 2015.
+DOI: \href{https://doi.org/10.1017/CBO9781107447226}{10.1017/CBO9781107447226}.
+
+\bibitem{laurent2009}
+M.~Laurent,
+\emph{Sums of squares, moment matrices and optimization over polynomials},
+in \emph{Emerging Applications of Algebraic Geometry}, IMA Volumes in Mathematics and its Applications, Vol.~149, Springer, New York, 2009, pp.~157--270.
+DOI: \href{https://doi.org/10.1007/978-0-387-09686-5_7}{10.1007/978-0-387-09686-5\_7}.
+
+\bibitem{magron2023}
+V.~Magron and J.~Wang,
+\emph{Sparse Polynomial Optimization: Theory and Practice},
+Series on Optimization and Its Applications, Vol.~5, World Scientific, Singapore, 2023.
+DOI: \href{https://doi.org/10.1142/q0382}{10.1142/q0382}.
+
+\bibitem{mathlib2020}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP~2020)}, ACM, New York, 2020, pp.~367--381.
+DOI: \href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}.
+
+\bibitem{parrilo2003}
+P.~A.~Parrilo,
+\emph{Semidefinite programming relaxations for semialgebraic problems},
+Mathematical Programming \textbf{96} (2003), no.~2, 293--320.
+DOI: \href{https://doi.org/10.1007/s10107-003-0387-5}{10.1007/s10107-003-0387-5}.
+
+\bibitem{putinar1993}
+M.~Putinar,
+\emph{Positive polynomials on compact semi-algebraic sets},
+Indiana University Mathematics Journal \textbf{42} (1993), no.~3, 969--984.
+DOI: \href{https://doi.org/10.1512/iumj.1993.42.42045}{10.1512/iumj.1993.42.42045}.
+
+\bibitem{robertson1986}
+N.~Robertson and P.~D.~Seymour,
+\emph{Graph minors.~II. Algorithmic aspects of tree-width},
+Journal of Algorithms \textbf{7} (1986), no.~3, 309--322.
+DOI: \href{https://doi.org/10.1016/0196-6774(86)90023-4}{10.1016/0196-6774(86)90023-4}.
+
+\bibitem{rose1970}
+D.~J.~Rose,
+\emph{Triangulated graphs and the elimination process},
+Journal of Mathematical Analysis and Applications \textbf{32} (1970), no.~3, 597--609.
+DOI: \href{https://doi.org/10.1016/0022-247X(70)90258-6}{10.1016/0022-247X(70)90258-6}.
+
+\bibitem{scheiderer2024}
+C.~Scheiderer,
+\emph{A Course in Real Algebraic Geometry: Positivity and Sums of Squares},
+Graduate Texts in Mathematics, Vol.~303, Springer, Cham, 2024.
+DOI: \href{https://doi.org/10.1007/978-3-031-69213-0}{10.1007/978-3-031-69213-0}.
+
+\bibitem{vandenberghe2015}
+L.~Vandenberghe and M.~S.~Andersen,
+\emph{Chordal graphs and semidefinite optimization},
+Foundations and Trends in Optimization \textbf{1} (2015), no.~4, 241--433.
+DOI: \href{https://doi.org/10.1561/2400000006}{10.1561/2400000006}.
+
+\bibitem{waki2006}
+H.~Waki, S.~Kim, M.~Kojima, and M.~Muramatsu,
+\emph{Sums of squares and semidefinite program relaxations for polynomial optimization problems with structured sparsity},
+SIAM Journal on Optimization \textbf{17} (2006), no.~1, 218--242.
+DOI: \href{https://doi.org/10.1137/050623802}{10.1137/050623802}.
+
+\bibitem{wang2021tssos}
+J.~Wang, V.~Magron, and J.~B.~Lasserre,
+\emph{TSSOS: A moment-SOS hierarchy that exploits term sparsity},
+SIAM Journal on Optimization \textbf{31} (2021), no.~1, 30--58.
+DOI: \href{https://doi.org/10.1137/19M1307871}{10.1137/19M1307871}.
+
+\bibitem{wang2022cstssos}
+J.~Wang, V.~Magron, J.~B.~Lasserre, and N.~H.~A.~Mai,
+\emph{CS-TSSOS: Correlative and term sparsity for large-scale polynomial optimization},
+ACM Transactions on Mathematical Software \textbf{48} (2022), no.~4, Article~42, 1--26.
+DOI: \href{https://doi.org/10.1145/3569709}{10.1145/3569709}.
+
+\end{thebibliography}
+
+\end{document}

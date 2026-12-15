@@ -1,0 +1,4 @@
+# Zero external runtime dependencies: verify_lifted_treewidth.py uses the Python 3.10+ standard library only
+# (strict Zero-Float arithmetic: exact fractions.Fraction and arbitrary-precision int; max_abs_error == "0").
+# Optional test runner for verify/test_verify.py:
+pytest>=7.0

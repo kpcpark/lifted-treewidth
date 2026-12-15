@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "lifted-treewidth"
+  description: "Lean 4.36.0 + Mathlib4 formalization resolving Open Problem 1 and Open Problem 2 and globally sharpening Theorem 16 from Llorenç Balada Gaggioli (arXiv:2612.18189v1): simultaneous multi-constraint triangle minor G_Delta <=_m G_lift(L), universal attainment family G_{k,r} achieving w*(S) = tw(G_hub) + |S| for all k >= 1 and r >= 0, structural necessity of Q = K_3 (Q = Kbar_3 drops G_Delta to 2k+1 via explicit (k+2)-bag path TD), sharp lower-regime families H_k and H_k^{+1}; global min(w+|S|, 2w) sharpening of Theorem 16, static-sort grouped subset-absorption close-last GCL bounds (w=2 -> <=3, w=3 -> <=5, w in {k, k+1} -> <= w+k-1), complete attainment phase-transition dichotomy (w >= k+2 iff attained for k >= 2; w >= 1 for k = 1), and exact w=4, k=5 local merge barrier (tw = 8); exact star optimal lifted width w* = k+2, universal Alg. 1 and GCL closed-form suboptimality min(m+1, 2k), graph-agnostic inductive EEGLDecomposition H_{k'+2}^{+1}-minor barrier (k' = k - 2), strictly online stateful 1-child leaf-to-leaf CarryTrace closing the entire star gap and exact causal-order realizability; Proposition 9 exact feasibility bijection, bag-tied Eq. (16) functional sparse lifted SOS soundness, strict SDP PSD-block separation C(k+3+r+d, d) < C(2k+3+r+d, d), and concrete kernel witnesses NV1-NV5."
+  authors: ["Yoon-Jong Lee"]
+  responsible_maintainers: ["Yoon-Jong Lee"]
+  license: "MIT"
+sources:
+  - title: "Exact Attainment Phase Transition, Star Suboptimality, and Non-Adjacent Carry Resolution for Partial-Sum Lifted Treewidth in Sparse Polynomial Optimization"
+    authors: ["Yoon-Jong Lee"]
+    id: "doi:10.5281/zenodo.25242125"
+    type: "original-proof"
+    relationship: "formalizes"
+    note: "Primary formalization and companion self-contained manuscript (paper/Main.tex); archival Zenodo release v1.0.0 (Version DOI: 10.5281/zenodo.25242125; Concept DOI: 10.5281/zenodo.25242124; GitHub tag v1.0.0 at https://github.com/kpcpark/lifted-treewidth/releases/tag/v1.0.0). All headline theorem specifications are isolated in proof-free LiftedTreewidth/Statement.lean (987 lines, 57,175 bytes, 8 explicit public Mathlib-only imports, SHA-256 01c18391074fca59adf97f60ec8804c114499c4c79424496ab1dbbdda1620d74) and proved verbatim in LiftedTreewidth/Master.lean."
+    license: "MIT"
+  - title: "Restoring sparsity in polynomial optimization"
+    authors: ["Llorenç Balada Gaggioli"]
+    id: "arXiv:2612.18189v1"
+    type: "preprint"
+    location: "Eq. (2), Defs. 1/4/6/8/11/14, Prop. 9, Lemmas 5/12/15/17, Alg. 1, Theorems 3/13/16, Eq. (16), and Open Problems 1-2 (pp. 3-18, 25)"
+    relationship: "other"
+    note: "Primary source posing Open Problem 1 (whether w + |S| is ever attained for |S| >= 2) and Open Problem 2 (whether one non-adjacent carry move closes the star K_{1,11} gap of elimination-guided lifting) and proving the w + |S| upper bound of Theorem 16. This formalization resolves both open problems completely across all (k, w, m) and globally sharpens Theorem 16 to min(w + |S|, 2w) and static-sort GCL bounds."
+    author_endorsement: "not-contacted"
+related_formalizations:
+  - id: "doi:10.5281/zenodo.25052676"
+    relationship: "independent"
+    note: "Companion Lean 4 formalization of effective Putinar degree bounds and sum-of-squares hierarchies in polynomial optimization, sharing polynomial-optimization and SOS certification methodology on an independent problem."
+  - id: "doi:10.5281/zenodo.24873524"
+    relationship: "independent"
+    note: "Companion Lean 4 formalization of cutwidth parameterized by twin cover, sharing structural graph-width decomposition methodology on an independent graph parameter."
+classification:
+  arxiv: ["math.OC", "math.CO", "cs.DM"]
+  msc2020: ["90C23", "05C83", "90C22", "05C85", "68R10"]
+status:
+  scope: "Complete proof of all four headline specifications and master theorems in LiftedTreewidth/Statement.lean (pinned Lean 4.36.0 + Mathlib4 v4.36.0 rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842, 15 acyclic Lean 4.36 module-header declaration modules + thin root barrel, 0 sorry, 0 custom axioms, verified by scripts/check_axioms.lean, scripts/specification_checks.lean, and sequential lake env leanchecker -v)."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "LiftedTreewidth.mainTheorem1Spec"
+      file: "LiftedTreewidth/Master.lean"
+      specification: "LiftedTreewidth.MainTheorem1Spec (LiftedTreewidth/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "LiftedTreewidth.mainTheorem2Spec"
+      file: "LiftedTreewidth/Master.lean"
+      specification: "LiftedTreewidth.MainTheorem2Spec (LiftedTreewidth/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "LiftedTreewidth.mainTheorem3Spec"
+      file: "LiftedTreewidth/Master.lean"
+      specification: "LiftedTreewidth.MainTheorem3Spec (LiftedTreewidth/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "LiftedTreewidth.mainTheorem4Spec"
+      file: "LiftedTreewidth/Master.lean"
+      specification: "LiftedTreewidth.MainTheorem4Spec (LiftedTreewidth/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "LiftedTreewidth.liftedTreewidthMaster"
+      file: "LiftedTreewidth/Master.lean"
+      specification: "Conjunction of MainTheorem1Spec through MainTheorem4Spec (LiftedTreewidth/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "LiftedTreewidth.liftedTreewidth_open_problems_resolved"
+      file: "LiftedTreewidth/Master.lean"
+      specification: "Universal resolution summary of Open Problem 1, Open Problem 2, and SDP block separation"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      framework: "Google Antigravity"
+      tool_setup: "Human-directed proof exploration, Lean 4.36.0 formalization, pure-stdlib Zero-Float Python verification, and manuscript drafting under human soundness and specification control."
+  notes: "The human author directed problem selection, soundness constraints, line-by-line auditing of LiftedTreewidth/Statement.lean against the rendered PDF of arXiv:2612.18189v1, prior-art attribution (separating Robertson-Seymour 1986, Bodlaender 1998, Rose 1970, Lasserre 2001/2006, WKKM 2006, and Balada Gaggioli 2026), and explicit preservation of all five open boundaries."
+fidelity:
+  divergences: "LiftedTreewidth/Statement.lean matches arXiv:2612.18189v1 directly on tree decompositions, minors, elimination orderings, coupling instances, partial-sum summation trees, Algorithm 1/GCL, inductive EEGL decompositions, stateful online CarryTrace, and Eq. (16) sparse lifted SOS certificates. Four transparent conventions documented in REVIEW_GUIDE.md Section 5: (m1) IsBagSOS formalizes functional bag-coordinate SOS soundness for Eq. (16) rather than MvPolynomial Putinar asymptotic convergence (Theorem 20); (m2) EGLExecution allocates a fresh parent node on active variable steps rather than optional in-place absorption; (m3) PolyTerm.Valid omits t.coeff != 0 (all extremal instances use coeff = 1, strengthening universal upper bounds); (4) shifted k' = k - 2 avoids Nat subtraction in 1d/2b/3b(ii), and five open boundaries (w >= 4, |S| > w global maximum in [2w-1, 2w]; minimum variable count for (k+2, 2k+2); asymptotic convergence rates; non-additive/low-rank couplings; and lookahead-free online carry synthesis on arbitrary non-star multi-constraint instances) are explicitly preserved."
+review:
+  status: "self-assessed"
+  reviewers: ["Yoon-Jong Lee"]
+  notes: "Self-assessed human specification review against arXiv:2612.18189v1 (REVIEW_GUIDE.md), automated fail-closed Tier 0/1a/1b/2/3 axiom, computability, and extended meta/IO/partial source checks (scripts/check_axioms.lean), machine-checked specification sanity checks (scripts/specification_checks.lean), sequential lake env leanchecker -v replay across all 15 declaration modules, and pure-stdlib Zero-Float exact Python verification (verify/test_verify.py). Not externally peer-reviewed."
+alignment:
+  namespace: "LiftedTreewidth"
+  statement_file: "LiftedTreewidth/Statement.lean"
+  master_file: "LiftedTreewidth/Master.lean"
+  statements:
+    - source: "Balada Gaggioli arXiv:2612.18189v1 Open Problem 1 & Lem. 17: Simultaneous triangle minor, universal attainment family G_{k,r}, Q = K_3 necessity, sharp H_k and H_k^{+1}"
+      lean: "LiftedTreewidth.MainTheorem1Spec / LiftedTreewidth.mainTheorem1Spec"
+      module: "LiftedTreewidth/Master.lean"
+      status: "proved"
+    - source: "Balada Gaggioli arXiv:2612.18189v1 Thm. 16 sharpening & Open Problem 1 dichotomy: global min(w+|S|, 2w), static-sort GCL, exact w >= k+2 phase transition, and w=4, k=5 local barrier"
+      lean: "LiftedTreewidth.MainTheorem2Spec / LiftedTreewidth.mainTheorem2Spec"
+      module: "LiftedTreewidth/Master.lean"
+      status: "proved"
+    - source: "Balada Gaggioli arXiv:2612.18189v1 Open Problem 2: exact star width k+2, Alg. 1/GCL min(m+1, 2k), inductive EEGL H_{k'+2}^{+1}-minor barrier, and strictly online CarryTrace closure & realizability"
+      lean: "LiftedTreewidth.MainTheorem3Spec / LiftedTreewidth.mainTheorem3Spec"
+      module: "LiftedTreewidth/Master.lean"
+      status: "proved"
+    - source: "Balada Gaggioli arXiv:2612.18189v1 Prop. 9 & Eq. (16): algebraic exactness, bag-tied sparse lifted SOS soundness, strict SDP PSD-block separation, and concrete kernel witnesses NV1-NV5"
+      lean: "LiftedTreewidth.MainTheorem4Spec / LiftedTreewidth.mainTheorem4Spec"
+      module: "LiftedTreewidth/Master.lean"
+      status: "proved"
+    - source: "Master conjunction and universal resolution summary of Open Problems 1-2 and SDP block separation"
+      lean: "LiftedTreewidth.liftedTreewidthMaster / LiftedTreewidth.liftedTreewidth_open_problems_resolved"
+      module: "LiftedTreewidth/Master.lean"
+      status: "proved"
