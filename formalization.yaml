@@ -11,7 +11,7 @@ sources:
     authors: ["Yoon-Jong Lee"]
     id: "doi:10.5281/zenodo.25242125"
     type: "original-proof"
-    relationship: "formalizes"
+    relationship: "other"
     note: "Primary formalization and companion self-contained manuscript (paper/Main.tex); archival Zenodo release v1.0.0 (Version DOI: 10.5281/zenodo.25242125; Concept DOI: 10.5281/zenodo.25242124; GitHub tag v1.0.0 at https://github.com/kpcpark/lifted-treewidth/releases/tag/v1.0.0). All headline theorem specifications are isolated in proof-free LiftedTreewidth/Statement.lean (987 lines, 57,175 bytes, 8 explicit public Mathlib-only imports, SHA-256 01c18391074fca59adf97f60ec8804c114499c4c79424496ab1dbbdda1620d74) and proved verbatim in LiftedTreewidth/Master.lean."
     license: "MIT"
   - title: "Restoring sparsity in polynomial optimization"
