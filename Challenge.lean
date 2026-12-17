@@ -12,9 +12,9 @@ public import Mathlib.Basic.Real.Basic
 # Palomar Challenge: Partial-Sum Lifted Treewidth in Sparse Polynomial Optimization
 
 Self-contained, Mathlib-only specification of all 6 headline theorems from Yoon-Jong Lee (2026,
-`doi:10.5281/zenodo.25242125`), resolving Open Problems 1-2 and globally sharpening Theorem 16 of
-Llorenç Balada Gaggioli (`arXiv:2612.18189v1`): `mainTheorem1Spec`, `mainTheorem2Spec`,
-`mainTheorem3Spec`, `mainTheorem4Spec`, `liftedTreewidthMaster`, and
+`doi:10.5281/zenodo.25242125`), formalizing Prop. 9, adapting/strengthening Lem. 17 & Thm. 16, and
+resolving Open Problems 1-2 of Llorenç Balada Gaggioli (`arXiv:2612.18189v1`): `mainTheorem1Spec`,
+`mainTheorem2Spec`, `mainTheorem3Spec`, `mainTheorem4Spec`, `liftedTreewidthMaster`, and
 `liftedTreewidth_open_problems_resolved`. Definitions match `LiftedTreewidth/Statement.lean` verbatim.
 -/
 
@@ -613,7 +613,7 @@ def CarryState.init {V K : Type*} (I : CouplingInstance V K) (L : PartialSumLift
     CarryState I L :=
   ⟨∅, fun _ => none, ∅, ∅, none⟩
 
-/-- Term-anchored node location: a variable in a term assigned to `t`, or `Sum.inr h` iff term-free. -/
+/-- Term-anchored location: a variable in an assigned term, or `Sum.inr h` iff all assigned terms have `supp = ∅` (incl. constants). -/
 def IsAnchoredLoc {V K : Type*} (I : CouplingInstance V K) (L : PartialSumLifting I)
     (h : K) (t : Fin (L.tree h).numNodes) (loc : V ⊕ K) : Prop :=
   (∃ (v : V) (i : Fin (I.terms h).length),
@@ -695,7 +695,7 @@ def IsCausalCarryOrder {V K : Type*} [Fintype V] [Fintype K]
         win h c.1 < win h ((L.tree h).parent c.1))) ∧
     (∀ a : AuxVar L, win a.1 ((L.tree a.1).parent a.2.1) ≤ varWindow π' (π'.symm (Sum.inr a)).val)
 
-/-- 1-child leaf-to-leaf carry fragment (`children.length ≤ 1`, carry targets are star leaves). -/
+/-- 1-child leaf-target carry predicate (`children.length ≤ 1`, carry targets are star leaves; leaf-to-leaf transport holds of the concrete star trace). -/
 def IsOneChildLeafCarry {m k : ℕ} {L : PartialSumLifting (starInstance m k)}
     (actions : List (CarryAction (starInstance m k) L)) : Prop :=
   (∀ h t tIdxs cs loc, CarryAction.createNode h t tIdxs cs loc ∈ actions → cs.length ≤ 1) ∧
@@ -789,7 +789,7 @@ def SparseLiftedSOSCert.Valid {V K : Type*} [Fintype V] [Fintype K] {nLoc m : �
         cert.η h t z * (s ⟨h, t⟩ - (nodeTermSum I L h t.1 x + childAuxSum I L h t.1 s))))
 
 /-! ### 6. Headline Theorem Specifications (`MainTheorem1Spec` – `MainTheorem4Spec`) -/
-/-- **Main Theorem 1 (`Open Problem 1`):** Triangle minor (`1a`), `G_{k,r}` (`1b`), `Q=K_3` (`1c`), `H_k/H_k^{+1}` (`1d`). -/
+/-- **Main Theorem 1 (`Open Problem 1`):** Triangle minor (`1a`), `G_{k,r}` (`1b`), `Q=K̄_3` `r=0` overlay upper bound `≤ 2k+1` (`1c`), `H_k/H_k^{+1}` (`1d`). -/
 def MainTheorem1Spec : Prop :=
   (∀ (V K : Type) (I : CouplingInstance V K) (a b c : K → V),
     I.Valid →
@@ -817,7 +817,7 @@ def MainTheorem1Spec : Prop :=
     TreewidthEq (hubGraph (hkInstance (k + 2) 1)) (k + 3) ∧
     OptimalLiftedWidthEq (hkInstance (k + 2) 1) (2 * k + 4))
 
-/-- **Main Theorem 2 (`Thm. 16`):** `min(w+|S|,2w)` (`2a`), `GCL` (`2b`), `w≥k+2` dichotomy (`2c`), `w=4,k=5` barrier (`2d`). -/
+/-- **Main Theorem 2 (`Thm. 16`):** `min(w+|S|,2w)` (`2a`), `GCL` (`2b`), `w≥k+2` dichotomy (`2c`), `tw(localBarrierGraph)=8` & fixed-order `∃π` width-8 fresh-parent barrier (`2d`). -/
 def MainTheorem2Spec : Prop :=
   (∀ (V K : Type) [Fintype V] [Fintype K] [DecidableEq V] [DecidableEq K]
     (I : CouplingInstance V K) (w : ℕ) (π : EliminationOrdering (V ⊕ K)),
@@ -859,7 +859,7 @@ def MainTheorem2Spec : Prop :=
         L.Valid ∧ GCLExecution critHubStepInstance π L π' ∧
         elimWidth (liftedGraph critHubStepInstance L) π' = 8))
 
-/-- **Main Theorem 3 (`Open Problem 2`):** Star `k+2` (`3a`), `Alg.1/GCL` & `EEGL` (`3b`), online `CarryTrace` (`3c`). -/
+/-- **Main Theorem 3 (`Open Problem 2`):** Star `k+2` (`3a`), fresh-parent `Alg.1/GCL` & `EEGL` (`L.Valid`/`AdheresToEEGL` on `eeglFilledGraph`) (`3b`), repeated online `CarryTrace` (`3c`). -/
 def MainTheorem3Spec : Prop :=
   (∀ (k m : ℕ), 1 ≤ k → max 3 (k + 1) ≤ m →
     (starInstance m k).Valid ∧
@@ -903,7 +903,7 @@ def MainTheorem3Spec : Prop :=
       carryTraceGraph I L actions = liftedGraph I L ∧
       elimWidth (carryTraceGraph I L actions) π' = elimWidth (liftedGraph I L) π')
 
-/-- **Main Theorem 4:** `Prop. 9` exactness (`4a`), bag-tied `Eq. (16)` SOS & SDP separation (`4b`), `NV1`–`NV5` (`4c`). -/
+/-- **Main Theorem 4:** `Prop. 9` exactness (`4a`), bag-tied `Eq. (16)` SOS soundness & full monomial-basis binomial comparison (`4b`), `NV1`–`NV5` (`4c`). -/
 def MainTheorem4Spec : Prop :=
   (∀ (V K : Type) (I : CouplingInstance V K) (L : PartialSumLifting I) (x : V → ℝ),
     I.Valid → L.Valid →
@@ -959,7 +959,7 @@ theorem mainTheorem4Spec : MainTheorem4Spec := by sorry
 /-- **Master Conjunction:** All four headline specifications verified jointly. -/
 theorem liftedTreewidthMaster :
     MainTheorem1Spec ∧ MainTheorem2Spec ∧ MainTheorem3Spec ∧ MainTheorem4Spec := by sorry
-/-- Explicit universal `∀` summary of `Open Problem 1`, `Open Problem 2`, and SDP PSD-block separation. -/
+/-- Universal `∀` summary: `Open Problem 1` dichotomy, fresh-parent `Alg. 1` star lower bound, repeated online `CarryTrace` star closure (`IsOneChildLeafCarry`; concrete leaf-to-leaf trace), and binomial inequality comparing full degree-`d` monomial-basis dimensions for the two bag sizes (bag-tied `Eq. (16)` SOS certificate soundness is in `MainTheorem4Spec`). -/
 theorem liftedTreewidth_open_problems_resolved :
     (∀ (k w : ℕ), 2 ≤ k →
       ((∃ (n : ℕ) (I : CouplingInstance (Fin n) (Fin k)),

@@ -2,7 +2,7 @@
 version: "v0.4"
 project:
   name: "lifted-treewidth"
-  description: "Lean 4.36.0 + Mathlib4 formalization resolving Open Problem 1 and Open Problem 2 and globally sharpening Theorem 16 from Llorenç Balada Gaggioli (arXiv:2612.18189v1): simultaneous multi-constraint triangle minor G_Delta <=_m G_lift(L), universal attainment family G_{k,r} achieving w*(S) = tw(G_hub) + |S| for all k >= 1 and r >= 0, structural necessity of Q = K_3 (Q = Kbar_3 drops G_Delta to 2k+1 via explicit (k+2)-bag path TD), sharp lower-regime families H_k and H_k^{+1}; global min(w+|S|, 2w) sharpening of Theorem 16, static-sort grouped subset-absorption close-last GCL bounds (w=2 -> <=3, w=3 -> <=5, w in {k, k+1} -> <= w+k-1), complete attainment phase-transition dichotomy (w >= k+2 iff attained for k >= 2; w >= 1 for k = 1), and exact w=4, k=5 local merge barrier (tw = 8); exact star optimal lifted width w* = k+2, universal Alg. 1 and GCL closed-form suboptimality min(m+1, 2k), graph-agnostic inductive EEGLDecomposition H_{k'+2}^{+1}-minor barrier (k' = k - 2), strictly online stateful 1-child leaf-to-leaf CarryTrace closing the entire star gap and exact causal-order realizability; Proposition 9 exact feasibility bijection, bag-tied Eq. (16) functional sparse lifted SOS soundness, strict SDP PSD-block separation C(k+3+r+d, d) < C(2k+3+r+d, d), and concrete kernel witnesses NV1-NV5."
+  description: "Lean 4.36.0 + Mathlib4 formalization formalizing Proposition 9 and adapting/strengthening Lemma 17 and Theorem 16 while resolving Open Problem 1 and Open Problem 2 from Llorenç Balada Gaggioli (arXiv:2612.18189v1): simultaneous multi-constraint triangle minor G_Delta <=_m G_lift(L), universal attainment family G_{k,r} achieving w*(S) = tw(G_hub) + |S| for all k >= 1 and r >= 0, Q = Kbar_3 r=0 overlay upper bound tw(G_Delta) <= 2k+1 preserving tw(G_hub) = k+2 (weakening the minor-based lower bound), sharp lower-regime families H_k and H_k^{+1}; global min(w+|S|, 2w) sharpening of Theorem 16, static-sort grouped subset-absorption close-last GCL bounds (w=2 -> <=3, w=3 -> <=5, w in {k, k+1} -> <= w+k-1), complete attainment phase-transition dichotomy (w >= k+2 iff attained for k >= 2; w >= 1 for k = 1), exact treewidth 8 for localBarrierGraph and a width-8 fresh-parent Alg. 1/GCL barrier along an exhibited width-4 hub ordering on critHubStepInstance; exact star optimal lifted width w* = k+2 (k >= 1, m >= max(3, k+1)), universal fresh-parent Alg. 1 and GCL closed-form suboptimality min(m+1, 2k), graph-agnostic inductive EEGLDecomposition H_{k'+2}^{+1}-minor barrier on eeglFilledGraph under valid lifting L and AdheresToEEGL (k' = k - 2), strictly online stateful CarryTrace with repeatedly applicable carry operations closing the star gap via an explicit 1-child leaf-to-leaf construction (satisfying IsOneChildLeafCarry) and causal-order realizability taking valid L and IsCausalCarryOrder; Proposition 9 exact feasibility bijection, bag-tied Eq. (16) functional sparse lifted SOS soundness, binomial comparison of full degree-d monomial-basis dimensions C(k+3+r+d, d) < C(2k+3+r+d, d) for the two bag sizes, and concrete kernel witnesses NV1-NV5."
   authors: ["Yoon-Jong Lee"]
   responsible_maintainers: ["Yoon-Jong Lee"]
   license: "MIT"
@@ -10,17 +10,25 @@ sources:
   - title: "Exact Attainment Phase Transition, Star Suboptimality, and Non-Adjacent Carry Resolution for Partial-Sum Lifted Treewidth in Sparse Polynomial Optimization"
     authors: ["Yoon-Jong Lee"]
     id: "doi:10.5281/zenodo.25242125"
-    type: "original-proof"
+    type: "paper"
     relationship: "other"
-    note: "Primary formalization and companion self-contained manuscript (paper/Main.tex); archival Zenodo release v1.0.0 (Version DOI: 10.5281/zenodo.25242125; Concept DOI: 10.5281/zenodo.25242124; GitHub tag v1.0.0 at https://github.com/kpcpark/lifted-treewidth/releases/tag/v1.0.0). All headline theorem specifications are isolated in proof-free LiftedTreewidth/Statement.lean (987 lines, 57,175 bytes, 8 explicit public Mathlib-only imports, SHA-256 01c18391074fca59adf97f60ec8804c114499c4c79424496ab1dbbdda1620d74) and proved verbatim in LiftedTreewidth/Master.lean."
+    note: "Companion self-contained manuscript accounting for this development (paper/Main.tex on the palomar branch incorporates Round 2 editorial precision clarifications while archival paper/Main.pdf is preserved unchanged from Zenodo v1.0.0: Version DOI 10.5281/zenodo.25242125, Concept DOI 10.5281/zenodo.25242124, GitHub tag v1.0.0 at https://github.com/kpcpark/lifted-treewidth/releases/tag/v1.0.0). Claimed new contributions proved in Lean beyond Balada Gaggioli (arXiv:2612.18189v1): (1) simultaneous multi-constraint triangle minor G_Delta <=_m G_lift(L), universal attainment family G_{k,r} resolving Open Problem 1 for all k >= 1, r >= 0, Q = Kbar_3 r=0 overlay upper bound <= 2k+1 weakening the minor lower bound, and sharp lower-regime families H_k, H_k^{+1}; (2) global min(w+|S|, 2w) bound, static-sort GCL bounds, exact attainment dichotomy w >= k+2 (k >= 2) / w >= 1 (k = 1), exact treewidth 8 for localBarrierGraph, and fixed-ordering width-8 fresh-parent Alg. 1/GCL barrier on critHubStepInstance; (3) exact star width w* = k+2 (k >= 1, m >= max(3, k+1)), fresh-parent Alg. 1/GCL min(m+1, 2k) suboptimality, inductive EEGL H_{k'+2}^{+1}-minor barrier on eeglFilledGraph under L.Valid and AdheresToEEGL, and repeatedly applicable online CarryTrace star closure (explicit 1-child leaf-to-leaf construction satisfying IsOneChildLeafCarry) plus causal-order realizability; (4) binomial comparison of full degree-d monomial-basis dimensions C(k+3+r+d, d) < C(2k+3+r+d, d) and concrete kernel witnesses NV1-NV5. All headline specifications are isolated in proof-free LiftedTreewidth/Statement.lean (987 lines, 57,175 bytes, 8 explicit public Mathlib-only imports, SHA-256 01c18391074fca59adf97f60ec8804c114499c4c79424496ab1dbbdda1620d74) and proved verbatim in LiftedTreewidth/Master.lean."
     license: "MIT"
   - title: "Restoring sparsity in polynomial optimization"
     authors: ["Llorenç Balada Gaggioli"]
     id: "arXiv:2612.18189v1"
-    type: "preprint"
-    location: "Eq. (2), Defs. 1/4/6/8/11/14, Prop. 9, Lemmas 5/12/15/17, Alg. 1, Theorems 3/13/16, Eq. (16), and Open Problems 1-2 (pp. 3-18, 25)"
-    relationship: "other"
-    note: "Primary source posing Open Problem 1 (whether w + |S| is ever attained for |S| >= 2) and Open Problem 2 (whether one non-adjacent carry move closes the star K_{1,11} gap of elimination-guided lifting) and proving the w + |S| upper bound of Theorem 16. This formalization resolves both open problems completely across all (k, w, m) and globally sharpens Theorem 16 to min(w + |S|, 2w) and static-sort GCL bounds."
+    type: "paper"
+    location: "Eq. (2), Defs. 1/4/6/8/11/14, Prop. 9, Lemmas 5/12/15, Theorems 3/13, and Eq. (16) (pp. 3-11, 18)"
+    relationship: "formalizes"
+    note: "Source-based formalization of Balada Gaggioli's partial-sum lifting definitions (Defs. 6, 8, 11, 14), Proposition 9 exact auxiliary bijection and telescoping identity (MainTheorem4Spec cl. 1), Theorem 13 hub-graph minor lower bound (Core.lean), and functional bag-tied Eq. (16) sparse lifted SOS soundness (MainTheorem4Spec cl. 2; classical treewidth/minor/elimination foundations Thm. 3 and Lem. 5 are also proved from scratch in Core.lean with prior-art attribution in REVIEW_GUIDE.md)."
+    author_endorsement: "not-contacted"
+  - title: "Restoring sparsity in polynomial optimization"
+    authors: ["Llorenç Balada Gaggioli"]
+    id: "arXiv:2612.18189v1"
+    type: "paper"
+    location: "Algorithm 1, Theorem 16, Lemma 17, and Open Problems 1-2 (pp. 12-17, 25)"
+    relationship: "adapts"
+    note: "Source-based adaptation and strengthening of Lemma 17 (generalized from a single constraint to the simultaneous multi-constraint triangle minor G_Delta <=_m G_lift(L) in MainTheorem1Spec cl. 1) and Algorithm 1 / Theorem 16 (sharpened from w + |S| to min(w + |S|, 2w) and static-sort GCL bounds in MainTheorem2Spec cl. 1-3 under fresh-parent EGLExecution). Open Problem 1 (p. 16, 25) and Open Problem 2 (p. 17, 25) are posed here; the claimed new resolutions (G_{k,r}, phase-transition dichotomy, star/EEGL barriers, and repeatedly applicable online CarryTrace closure) are documented in the companion manuscript entry above."
     author_endorsement: "not-contacted"
 related_formalizations:
   - id: "doi:10.5281/zenodo.25052676"
@@ -65,7 +73,7 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
     - declaration: "LiftedTreewidth.liftedTreewidth_open_problems_resolved"
       file: "LiftedTreewidth/Master.lean"
-      specification: "Universal resolution summary of Open Problem 1, Open Problem 2, and SDP block separation"
+      specification: "Universal summary of Open Problem 1 attainment dichotomy, fresh-parent Alg. 1 star lower bound, repeatedly applicable online CarryTrace star closure (IsOneChildLeafCarry), and binomial full monomial-basis dimension comparison C(k+3+r+d, d) < C(2k+3+r+d, d) (certificate soundness is in MainTheorem4Spec)"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
 automation:
@@ -75,7 +83,7 @@ automation:
       tool_setup: "Human-directed proof exploration, Lean 4.36.0 formalization, pure-stdlib Zero-Float Python verification, and manuscript drafting under human soundness and specification control."
   notes: "The human author directed problem selection, soundness constraints, line-by-line auditing of LiftedTreewidth/Statement.lean against the rendered PDF of arXiv:2612.18189v1, prior-art attribution (separating Robertson-Seymour 1986, Bodlaender 1998, Rose 1970, Lasserre 2001/2006, WKKM 2006, and Balada Gaggioli 2026), and explicit preservation of all five open boundaries."
 fidelity:
-  divergences: "LiftedTreewidth/Statement.lean matches arXiv:2612.18189v1 directly on tree decompositions, minors, elimination orderings, coupling instances, partial-sum summation trees, Algorithm 1/GCL, inductive EEGL decompositions, stateful online CarryTrace, and Eq. (16) sparse lifted SOS certificates. Four transparent conventions documented in REVIEW_GUIDE.md Section 5: (m1) IsBagSOS formalizes functional bag-coordinate SOS soundness for Eq. (16) rather than MvPolynomial Putinar asymptotic convergence (Theorem 20); (m2) EGLExecution allocates a fresh parent node on active variable steps rather than optional in-place absorption; (m3) PolyTerm.Valid omits t.coeff != 0 (all extremal instances use coeff = 1, strengthening universal upper bounds); (4) shifted k' = k - 2 avoids Nat subtraction in 1d/2b/3b(ii), and five open boundaries (w >= 4, |S| > w global maximum in [2w-1, 2w]; minimum variable count for (k+2, 2k+2); asymptotic convergence rates; non-additive/low-rank couplings; and lookahead-free online carry synthesis on arbitrary non-star multi-constraint instances) are explicitly preserved."
+  divergences: "LiftedTreewidth/Statement.lean matches arXiv:2612.18189v1 directly on tree decompositions, minors, elimination orderings, coupling instances, partial-sum summation trees, Algorithm 1/GCL, inductive EEGL decompositions, stateful online CarryTrace, and Eq. (16) sparse lifted SOS certificates. Transparent conventions documented in REVIEW_GUIDE.md Section 5: (m1) IsBagSOS formalizes functional bag-coordinate SOS soundness for Eq. (16) rather than MvPolynomial Putinar asymptotic convergence (Theorem 20); (m2) EGLExecution allocates a fresh parent node on active variable steps rather than optional in-place absorption (upper bounds hold a fortiori under in-place absorption, while universal Alg1Execution lower bounds in 2d/3b(i)/NV4 quantify specifically over this fresh-parent model); (m3) PolyTerm.Valid omits t.coeff != 0 (all extremal instances use coeff = 1, strengthening universal upper bounds); (m4) IsAnchoredLoc permits hub creation (Sum.inr h) whenever every assigned term has empty variable support (supp = empty, including constant terms), and IsOneChildLeafCarry enforces <= 1 child and star-leaf carry targets (with stronger leaf-to-leaf transport being a property of the concrete star construction in Carry.lean); (m5) shifted k' = k - 2 avoids Nat subtraction in 1d/2b/3b(ii); and five open boundaries (w >= 4, |S| > w global maximum in [2w-1, 2w]; minimum variable count for (k+2, 2k+2); asymptotic convergence rates; non-additive/low-rank couplings; and lookahead-free online carry synthesis on arbitrary non-star multi-constraint instances) are explicitly preserved."
 review:
   status: "self-assessed"
   reviewers: ["Yoon-Jong Lee"]
@@ -85,23 +93,23 @@ alignment:
   statement_file: "LiftedTreewidth/Statement.lean"
   master_file: "LiftedTreewidth/Master.lean"
   statements:
-    - source: "Balada Gaggioli arXiv:2612.18189v1 Open Problem 1 & Lem. 17: Simultaneous triangle minor, universal attainment family G_{k,r}, Q = K_3 necessity, sharp H_k and H_k^{+1}"
+    - source: "Balada Gaggioli arXiv:2612.18189v1 Open Problem 1 & Lem. 17: Simultaneous triangle minor, universal attainment family G_{k,r}, Q = Kbar_3 r=0 overlay upper bound <= 2k+1 (weakening the minor lower bound), sharp H_k and H_k^{+1}"
       lean: "LiftedTreewidth.MainTheorem1Spec / LiftedTreewidth.mainTheorem1Spec"
       module: "LiftedTreewidth/Master.lean"
       status: "proved"
-    - source: "Balada Gaggioli arXiv:2612.18189v1 Thm. 16 sharpening & Open Problem 1 dichotomy: global min(w+|S|, 2w), static-sort GCL, exact w >= k+2 phase transition, and w=4, k=5 local barrier"
+    - source: "Balada Gaggioli arXiv:2612.18189v1 Thm. 16 sharpening & Open Problem 1 dichotomy: global min(w+|S|, 2w), static-sort GCL, exact w >= k+2 phase transition, exact tw(localBarrierGraph)=8, and width-8 fresh-parent Alg. 1/GCL barrier along exhibited width-4 hub ordering on critHubStepInstance"
       lean: "LiftedTreewidth.MainTheorem2Spec / LiftedTreewidth.mainTheorem2Spec"
       module: "LiftedTreewidth/Master.lean"
       status: "proved"
-    - source: "Balada Gaggioli arXiv:2612.18189v1 Open Problem 2: exact star width k+2, Alg. 1/GCL min(m+1, 2k), inductive EEGL H_{k'+2}^{+1}-minor barrier, and strictly online CarryTrace closure & realizability"
+    - source: "Balada Gaggioli arXiv:2612.18189v1 Open Problem 2: exact star width k+2 (k >= 1, m >= max(3, k+1)), fresh-parent Alg. 1/GCL min(m+1, 2k), inductive EEGL H_{k'+2}^{+1}-minor barrier on eeglFilledGraph under L.Valid and AdheresToEEGL, and repeatedly applicable online CarryTrace star closure (IsOneChildLeafCarry; concrete leaf-to-leaf trace) & causal-order realizability"
       lean: "LiftedTreewidth.MainTheorem3Spec / LiftedTreewidth.mainTheorem3Spec"
       module: "LiftedTreewidth/Master.lean"
       status: "proved"
-    - source: "Balada Gaggioli arXiv:2612.18189v1 Prop. 9 & Eq. (16): algebraic exactness, bag-tied sparse lifted SOS soundness, strict SDP PSD-block separation, and concrete kernel witnesses NV1-NV5"
+    - source: "Balada Gaggioli arXiv:2612.18189v1 Prop. 9 & Eq. (16): algebraic exactness, bag-tied functional sparse lifted SOS soundness, binomial comparison of full degree-d monomial-basis dimensions C(k+3+r+d, d) < C(2k+3+r+d, d) for the two bag sizes, and concrete kernel witnesses NV1-NV5"
       lean: "LiftedTreewidth.MainTheorem4Spec / LiftedTreewidth.mainTheorem4Spec"
       module: "LiftedTreewidth/Master.lean"
       status: "proved"
-    - source: "Master conjunction and universal resolution summary of Open Problems 1-2 and SDP block separation"
+    - source: "Master conjunction and universal summary of Open Problem 1 dichotomy, fresh-parent Alg. 1 star lower bound, online CarryTrace star closure, and full monomial-basis binomial inequality (SOS soundness is in MainTheorem4Spec)"
       lean: "LiftedTreewidth.liftedTreewidthMaster / LiftedTreewidth.liftedTreewidth_open_problems_resolved"
       module: "LiftedTreewidth/Master.lean"
       status: "proved"
