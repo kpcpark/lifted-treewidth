@@ -562,7 +562,7 @@ def AdheresToEEGL {V K : Type*} [Fintype V] [Fintype K] [DecidableEq V] [Decidab
     ∀ h t₁ t₂, rep i₁ h = some t₁ → rep i₂ h = some t₂ →
       ¬ IsTreeAncestor (L.tree h) t₁.1 t₂.1 ∧ ¬ IsTreeAncestor (L.tree h) t₂.1 t₁.1)
 
-/-- Atomic actions of the stateful online non-adjacent carry machine (`Open Problem 2`). -/
+/-- Atomic actions of the stateful online location-based carry machine (`Open Problem 2`). -/
 inductive CarryAction {V K : Type*} (I : CouplingInstance V K) (L : PartialSumLifting I) where
   | createNode (h : K) (t : Fin (L.tree h).numNodes)
       (termIdxs : List (Fin (I.terms h).length))
@@ -601,7 +601,7 @@ def carryTraceEmitted {V K : Type*} {I : CouplingInstance V K} {L : PartialSumLi
   | .emitAux a :: rest => Sum.inr a :: carryTraceEmitted rest
   | _ :: rest => carryTraceEmitted rest
 
-/-- Operational state of the strictly online non-adjacent carry machine (`openVar` bans batching). -/
+/-- Operational state of the strictly online location-based carry machine (`openVar` bans batching). -/
 structure CarryState {V K : Type*} (I : CouplingInstance V K) (L : PartialSumLifting I) where
   created : Set (Σ h : K, Fin (L.tree h).numNodes)
   activeLoc : AuxVar L → Option (V ⊕ K)
@@ -621,7 +621,7 @@ def IsAnchoredLoc {V K : Type*} (I : CouplingInstance V K) (L : PartialSumLiftin
   ((∀ i : Fin (I.terms h).length, (L.tree h).assign i = t → ((I.terms h).get i).supp = ∅) ∧
     loc = Sum.inr h)
 
-/-- Single-step transition of the stateful online non-adjacent carry machine (`src ≠ target` enforced). -/
+/-- Single-step transition of the stateful online location-based carry machine (`src ≠ target` enforced). -/
 def CarryStep {V K : Type*} (I : CouplingInstance V K) (L : PartialSumLifting I)
     (st : CarryState I L) (act : CarryAction I L) (st' : CarryState I L) : Prop :=
   match act with
@@ -695,7 +695,7 @@ def IsCausalCarryOrder {V K : Type*} [Fintype V] [Fintype K]
         win h c.1 < win h ((L.tree h).parent c.1))) ∧
     (∀ a : AuxVar L, win a.1 ((L.tree a.1).parent a.2.1) ≤ varWindow π' (π'.symm (Sum.inr a)).val)
 
-/-- 1-child leaf-target carry predicate (`children.length ≤ 1`, carry targets are star leaves; leaf-to-leaf transport holds of the concrete star trace). -/
+/-- 1-child leaf-target carry predicate (`children.length ≤ 1`, carry targets are star leaves; distinct non-adjacent leaf-to-leaf hops belong to the concrete star trace outside this predicate). -/
 def IsOneChildLeafCarry {m k : ℕ} {L : PartialSumLifting (starInstance m k)}
     (actions : List (CarryAction (starInstance m k) L)) : Prop :=
   (∀ h t tIdxs cs loc, CarryAction.createNode h t tIdxs cs loc ∈ actions → cs.length ≤ 1) ∧
@@ -859,7 +859,7 @@ def MainTheorem2Spec : Prop :=
         L.Valid ∧ GCLExecution critHubStepInstance π L π' ∧
         elimWidth (liftedGraph critHubStepInstance L) π' = 8))
 
-/-- **Main Theorem 3 (`Open Problem 2`):** Star `k+2` (`3a`), fresh-parent `Alg.1/GCL` & `EEGL` (`L.Valid`/`AdheresToEEGL` on `eeglFilledGraph`) (`3b`), repeated online `CarryTrace` (`3c`). -/
+/-- **Main Theorem 3 (`Open Problem 2`):** Star `k+2` (`3a`), fresh-parent `Alg.1/GCL` `min(m+1,2k)` & conditional `EEGL` lower bound on `eeglFilledGraph` (`3b`), location-based `CarryTrace` (`3c`). -/
 def MainTheorem3Spec : Prop :=
   (∀ (k m : ℕ), 1 ≤ k → max 3 (k + 1) ≤ m →
     (starInstance m k).Valid ∧
@@ -959,7 +959,7 @@ theorem mainTheorem4Spec : MainTheorem4Spec := by sorry
 /-- **Master Conjunction:** All four headline specifications verified jointly. -/
 theorem liftedTreewidthMaster :
     MainTheorem1Spec ∧ MainTheorem2Spec ∧ MainTheorem3Spec ∧ MainTheorem4Spec := by sorry
-/-- Universal `∀` summary: `Open Problem 1` dichotomy, fresh-parent `Alg. 1` star lower bound, repeated online `CarryTrace` star closure (`IsOneChildLeafCarry`; concrete leaf-to-leaf trace), and binomial inequality comparing full degree-`d` monomial-basis dimensions for the two bag sizes (bag-tied `Eq. (16)` SOS certificate soundness is in `MainTheorem4Spec`). -/
+/-- Universal `∀` summary: `Open Problem 1` dichotomy, fresh-parent `Alg. 1` star execution-width lower bound `min(m+1,2k)` (strict gap for `k ≥ 3, m ≥ k+2`), star width-optimality `k+2` in the location-based carry machine (`IsOneChildLeafCarry`; distinct non-adjacent leaf-to-leaf hops are a property of the concrete trace outside the compared conclusion), and binomial comparison of full degree-`d` monomial-basis dimensions for the two bag sizes (for `Eq. (16)` SOS soundness, see `mainTheorem4Spec`). -/
 theorem liftedTreewidth_open_problems_resolved :
     (∀ (k w : ℕ), 2 ≤ k →
       ((∃ (n : ℕ) (I : CouplingInstance (Fin n) (Fin k)),

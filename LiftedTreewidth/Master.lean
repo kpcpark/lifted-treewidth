@@ -30,21 +30,26 @@ Thin master assembly importing all 14 preceding modules (`LiftedTreewidth.Statem
 
 1. `mainTheorem1Spec : MainTheorem1Spec` — Simultaneous multi-constraint triangle minor (`1a`),
    universal attainment `G_{k, r}` (`1b`, resolving Balada Gaggioli `Open Problem 1` for all
-   `k ≥ 1, r ≥ 0`), structural necessity of `Q = K_3` (`1c`), and sharp lower-regime families
-   `H_k`, `H_k^{+1}` (`1d`).
+   `k ≥ 1, r ≥ 0`), `Q = K̄_3` `r = 0` overlay upper bound `tw(G_Δ) ≤ 2k + 1` preserving exact
+   `tw(G_hub) = k + 2` (weakening the minor-based lower bound while leaving `w⋆` on the modified
+   instance undetermined, `1c`), and sharp lower-regime families `H_k`, `H_k^{+1}` (`1d`).
 2. `mainTheorem2Spec : MainTheorem2Spec` — Global `min(w + |S|, 2w)` upper bound sharpening
    `Theorem 16` (`2a`), static-sort grouped subset-absorption close-last `GCL` bounds (`2b`),
    complete attainment phase-transition dichotomy `w ≥ k + 2` for `k ≥ 2` / `w ≥ 1` for `k = 1`
-   (`2c`), and exact `w = 4, k = 5` local merge barrier (`2d`).
-3. `mainTheorem3Spec : MainTheorem3Spec` — Exact star optimal lifted width `w⋆ = k + 2` (`3a`),
-   closed-form `Alg. 1`/`GCL` suboptimality `min(m + 1, 2k)` + inductive `EEGLDecomposition`
-   `H_{k+2}^{+1}`-minor barrier (`3b`), and operational `CarryTrace` resolution (`3c`, resolving
-   `Open Problem 2` via strictly online 1-child leaf-to-leaf carry on stars and exact
-   causal-order realizability).
-4. `mainTheorem4Spec : MainTheorem4Spec` — Algebraic exactness `Proposition 9` (`4a`), bag-tied
-   `Eq. (16)` sparse lifted SOS soundness & strict SDP PSD-block separation
-   `C(k + 3 + r + d, d) < C(2k + 3 + r + d, d)` (`4b`), and concrete kernel witnesses
-   `NV1`–`NV5` (`4c`).
+   (`2c`), exact `tw(localBarrierGraph) = 8`, and a width-`8` fresh-parent `Alg. 1`/`GCL` barrier
+   along an exhibited width-`4` hub ordering on `critHubStepInstance` (`2d`).
+3. `mainTheorem3Spec : MainTheorem3Spec` — Exact star optimal lifted width `w⋆ = k + 2` (`3a`,
+   `k ≥ 1, m ≥ max(3, k + 1)`), fresh-parent `Alg. 1`/`GCL` execution-width bound `min(m + 1, 2k)`
+   (attained by `GCL`; strict gap `> k + 2` for `k ≥ 3, m ≥ k + 2`, zero gap e.g. at `k = 2, m = 3`)
+   + conditional inductive `EEGLDecomposition` `H_{k'+2}^{+1}`-minor and treewidth lower bound on
+   `eeglFilledGraph` under `L.Valid` and `AdheresToEEGL` (`3b`), and width-optimality `k + 2` in
+   the location-based carry machine (`ValidCarryTrace`, satisfying the 1-child leaf-target
+   predicate `IsOneChildLeafCarry`; distinct non-adjacent leaf-to-leaf hops are a property of the
+   concrete construction outside the compared predicate) plus causal-order realizability (`3c`).
+4. `mainTheorem4Spec : MainTheorem4Spec` — Direct formalization of `Proposition 9` (`4a`),
+   functional bag-tied `Eq. (16)` sparse lifted SOS soundness & binomial inequality
+   `C(k + 3 + r + d, d) < C(2k + 3 + r + d, d)` comparing full degree-`d` monomial-basis dimensions
+   for the two bag sizes on `G_{k, r}` (`4b`), and concrete kernel witnesses `NV1`–`NV5` (`4c`).
 -/
 
 namespace LiftedTreewidth
@@ -52,25 +57,29 @@ namespace LiftedTreewidth
 @[expose] public section
 
 /-- **Main Theorem 1 (`Open Problem 1`):** Simultaneous multi-constraint triangle minor (`1a`),
-universal attainment `G_{k, r}` (`1b`), `Q = K_3` structural necessity (`1c`), and sharp
-lower-regime families `H_k, H_k^{+1}` (`1d`). -/
+universal attainment `G_{k, r}` (`1b`), `Q = K̄_3` (`r = 0`) preserving `tw(G_hub) = k + 2` with
+overlay upper bound `tw(G_Δ) ≤ 2k + 1` (weakening the overlay-minor lower bound; `w⋆` undetermined,
+`1c`), and sharp lower-regime families `H_k, H_k^{+1}` (`1d`). -/
 theorem mainTheorem1Spec : MainTheorem1Spec :=
   mainTheorem1_proof
 
 /-- **Main Theorem 2 (Sharpens `Theorem 16`):** Global `min(w + |S|, 2w)` bound (`2a`),
 static-sort `GCL` bounds (`2b`), complete attainment phase-transition dichotomy (`2c`),
-and exact `w = 4, k = 5` local merge barrier (`2d`). -/
+`tw(localBarrierGraph) = 8`, and fixed-ordering `∃ π` width-`8` fresh-parent barrier (`2d`). -/
 theorem mainTheorem2Spec : MainTheorem2Spec :=
   mainTheorem2_proof
 
-/-- **Main Theorem 3 (`Open Problem 2`):** Exact star width `k + 2` (`3a`), `Alg. 1`/`GCL`
-suboptimality `min(m + 1, 2k)` + inductive `EEGLDecomposition` `H_{k+2}^{+1}`-minor barrier (`3b`),
-and operational `CarryTrace` resolution (`3c`). -/
+/-- **Main Theorem 3 (`Open Problem 2`):** Exact star width `k + 2` (`3a`), fresh-parent
+`Alg. 1`/`GCL` execution-width bound `min(m + 1, 2k)` + conditional inductive `EEGLDecomposition`
+`H_{k'+2}^{+1}`-minor and treewidth lower bound on `eeglFilledGraph` under `L.Valid` and
+`AdheresToEEGL` (`3b`), and width-optimality in the location-based `CarryTrace` machine plus
+causal-order realizability (`3c`). -/
 theorem mainTheorem3Spec : MainTheorem3Spec :=
   mainTheorem3_proof
 
-/-- **Main Theorem 4:** Algebraic exactness (`Prop. 9`), bag-tied `Eq. (16)` sparse lifted SOS
-soundness, strict SDP PSD-block separation on `G_{k, r}`, and concrete witnesses `NV1`–`NV5`. -/
+/-- **Main Theorem 4:** Algebraic exactness (`Prop. 9`), functional bag-tied `Eq. (16)` sparse
+lifted SOS soundness, binomial comparison of full degree-`d` monomial-basis dimensions for the two
+bag sizes on `G_{k, r}`, and concrete witnesses `NV1`–`NV5`. -/
 theorem mainTheorem4Spec : MainTheorem4Spec :=
   mainTheorem4_proof
 
@@ -79,9 +88,14 @@ theorem liftedTreewidthMaster :
     MainTheorem1Spec ∧ MainTheorem2Spec ∧ MainTheorem3Spec ∧ MainTheorem4Spec :=
   ⟨mainTheorem1Spec, mainTheorem2Spec, mainTheorem3Spec, mainTheorem4Spec⟩
 
-/-- Explicit universal `∀` summary of the resolutions of Balada Gaggioli `Open Problem 1`
-(attainment dichotomy `w ≥ k + 2`) and `Open Problem 2` (star `k + 2` vs `min(m + 1, 2k)` gap
-closed by 1-child `CarryTrace`), plus `Eq. (16)` sparse lifted SOS soundness. -/
+/-- Explicit universal `∀` summary of the `Open Problem 1` attainment dichotomy (`w ≥ k + 2`),
+the fresh-parent `Alg. 1` star execution-width lower bound `min(m + 1, 2k)` (strict gap for
+`k ≥ 3, m ≥ k + 2`), star width-optimality `k + 2` in the location-based carry machine
+(`ValidCarryTrace` + 1-child leaf-target `IsOneChildLeafCarry`; distinct non-adjacent leaf-to-leaf
+hops belong to the concrete construction outside the compared conclusion), and the binomial
+comparison `C(k + 3 + r + d, d) < C(2k + 3 + r + d, d)` of full degree-`d` monomial-basis
+dimensions for the two bag sizes (for `Eq. (16)` sparse lifted SOS certificate soundness, see
+`mainTheorem4Spec`). -/
 theorem liftedTreewidth_open_problems_resolved :
     (∀ (k w : ℕ), 2 ≤ k →
       ((∃ (n : ℕ) (I : CouplingInstance (Fin n) (Fin k)),

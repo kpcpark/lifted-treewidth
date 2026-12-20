@@ -21,16 +21,17 @@ Resolving `Open Problem 1` & `Open Problem 2` and sharpening `Theorem 16` from:
 - **Prior Art Credited:** Robertson–Seymour / Bodlaender (1998) treewidth, minors, and elimination
   orderings; Lasserre (2006) / WKKM (2006) sparse SOS; Balada Gaggioli's lifting framework.
 - **New Resolutions:** `MainTheorem1Spec` (simultaneous triangle minor, universal $G_{k,r}$,
-  $Q = K_3$ necessity, sharp $H_k, H_k^{+1}$), `MainTheorem2Spec` (global $\min(w + |S|, 2w)$,
-  static-sort `GCL`, exact dichotomy $w \ge k + 2$ [$k \ge 2$] / $w \ge 1$ [$k = 1$], $w=4,k=5$
-  local barrier $= 8$), `MainTheorem3Spec` (star $w^\star = k + 2$, `Alg. 1`/`GCL` $\min(m+1, 2k)$
-  + inductive `EEGLDecomposition` $H_{k'+2}^{+1}$ barrier [`k' = k - 2`], operational `CarryTrace`),
-  `MainTheorem4Spec` (`Prop. 9`, bag-tied `Eq. (16)` SOS soundness, SDP separation, `NV1`–`NV5`).
+  $Q = \overline{K}_3$ $r=0$ overlay upper bound $\le 2k+1$, sharp $H_k, H_k^{+1}$), `MainTheorem2Spec`
+  (global $\min(w + |S|, 2w)$, static-sort `GCL`, dichotomy $w \ge k + 2$ [$k \ge 2$] / $w \ge 1$ [$k = 1$],
+  $\mathrm{tw}(\mathrm{localBarrierGraph})=8$ & fixed-order $\exists\pi$ barrier), `MainTheorem3Spec`
+  (star $w^\star = k + 2$, fresh-parent `Alg. 1`/`GCL` $\min(m+1, 2k)$ + conditional `EEGL` lower bound
+  on `eeglFilledGraph` [`k'=k-2`], location-based `CarryTrace`), `MainTheorem4Spec` (`Prop. 9`, bag-tied
+  `Eq. (16)` SOS soundness, full monomial-basis binomial comparison, `NV1`–`NV5`).
 - **Scope Notes:** (m1) `IsBagSOS` is functional bag-coordinate SOS (`Eq. (16)` soundness, not
   `MvPolynomial` Putinar convergence `Thm. 20`); (m2) `EGLExecution` allocates a fresh parent node
-  on active variable steps (no in-place absorption); (m3) `PolyTerm.Valid` omits `coeff ≠ 0`
-  (strengthens upper bounds; all extremal instances use `coeff = 1`); shifted `k' = k - 2` in
-  `1d`/`2b`/`3b(ii)` avoids `ℕ` subtraction (`K = k' + 2 ≥ 2`).
+  on active variable steps (no in-place absorption; `Alg1Execution` lower bounds apply to this model);
+  (m3) `PolyTerm.Valid` omits `coeff ≠ 0`; (m4) `IsAnchoredLoc` permits hub creation when all assigned
+  terms have `supp = ∅`, and `IsOneChildLeafCarry` enforces `≤ 1` child & leaf targets; (m5) `k' = k - 2`.
 - **Preserved Open Boundaries:** (1) global max $w^\star(S) \in [2w-1, 2w]$ for $w \ge 4, |S| > w$;
   (2) min variable count for $(w = k+2, w^\star = 2k+2)$; (3) asymptotic convergence rates (`§9`);
   (4) non-additive / low-rank couplings (`§9`); (5) strictly online `G_hub`-guided carry synthesis
@@ -591,7 +592,7 @@ def AdheresToEEGL {V K : Type*} [Fintype V] [Fintype K] [DecidableEq V] [Decidab
     ∀ h t₁ t₂, rep i₁ h = some t₁ → rep i₂ h = some t₂ →
       ¬ IsTreeAncestor (L.tree h) t₁.1 t₂.1 ∧ ¬ IsTreeAncestor (L.tree h) t₂.1 t₁.1)
 
-/-- Atomic actions of the stateful online non-adjacent carry machine (`Open Problem 2`). -/
+/-- Atomic actions of the stateful online location-based carry machine (`Open Problem 2`). -/
 inductive CarryAction {V K : Type*} (I : CouplingInstance V K) (L : PartialSumLifting I) where
   | createNode (h : K) (t : Fin (L.tree h).numNodes)
       (termIdxs : List (Fin (I.terms h).length))
@@ -630,7 +631,7 @@ def carryTraceEmitted {V K : Type*} {I : CouplingInstance V K} {L : PartialSumLi
   | .emitAux a :: rest => Sum.inr a :: carryTraceEmitted rest
   | _ :: rest => carryTraceEmitted rest
 
-/-- Operational state of the strictly online non-adjacent carry machine (`openVar` bans batching). -/
+/-- Operational state of the strictly online location-based carry machine (`openVar` bans batching). -/
 structure CarryState {V K : Type*} (I : CouplingInstance V K) (L : PartialSumLifting I) where
   created : Set (Σ h : K, Fin (L.tree h).numNodes)
   activeLoc : AuxVar L → Option (V ⊕ K)
@@ -642,7 +643,7 @@ def CarryState.init {V K : Type*} (I : CouplingInstance V K) (L : PartialSumLift
     CarryState I L :=
   ⟨∅, fun _ => none, ∅, ∅, none⟩
 
-/-- Term-anchored node location: a variable in a term assigned to `t`, or `Sum.inr h` iff term-free. -/
+/-- Term-anchored location: a variable in an assigned term, or `Sum.inr h` iff all assigned terms have `supp = ∅` (incl. constants). -/
 def IsAnchoredLoc {V K : Type*} (I : CouplingInstance V K) (L : PartialSumLifting I)
     (h : K) (t : Fin (L.tree h).numNodes) (loc : V ⊕ K) : Prop :=
   (∃ (v : V) (i : Fin (I.terms h).length),
@@ -650,7 +651,7 @@ def IsAnchoredLoc {V K : Type*} (I : CouplingInstance V K) (L : PartialSumLiftin
   ((∀ i : Fin (I.terms h).length, (L.tree h).assign i = t → ((I.terms h).get i).supp = ∅) ∧
     loc = Sum.inr h)
 
-/-- Single-step transition of the stateful online non-adjacent carry machine (`src ≠ target` enforced). -/
+/-- Single-step transition of the stateful online location-based carry machine (`src ≠ target` enforced). -/
 def CarryStep {V K : Type*} (I : CouplingInstance V K) (L : PartialSumLifting I)
     (st : CarryState I L) (act : CarryAction I L) (st' : CarryState I L) : Prop :=
   match act with
@@ -724,7 +725,7 @@ def IsCausalCarryOrder {V K : Type*} [Fintype V] [Fintype K]
         win h c.1 < win h ((L.tree h).parent c.1))) ∧
     (∀ a : AuxVar L, win a.1 ((L.tree a.1).parent a.2.1) ≤ varWindow π' (π'.symm (Sum.inr a)).val)
 
-/-- 1-child leaf-to-leaf carry fragment (`children.length ≤ 1`, carry targets are star leaves). -/
+/-- 1-child leaf-target carry predicate (`children.length ≤ 1`, carry targets are star leaves; distinct non-adjacent leaf-to-leaf hops belong to the concrete star trace outside this predicate). -/
 def IsOneChildLeafCarry {m k : ℕ} {L : PartialSumLifting (starInstance m k)}
     (actions : List (CarryAction (starInstance m k) L)) : Prop :=
   (∀ h t tIdxs cs loc, CarryAction.createNode h t tIdxs cs loc ∈ actions → cs.length ≤ 1) ∧
@@ -821,8 +822,8 @@ def SparseLiftedSOSCert.Valid {V K : Type*} [Fintype V] [Fintype K] {nLoc m : �
 /-! ### 6. Headline Theorem Specifications (`MainTheorem1Spec` – `MainTheorem4Spec`) -/
 
 /-- **Main Theorem 1 (`Open Problem 1`):** Simultaneous multi-constraint triangle minor (`1a`),
-universal attainment `G_{k, r}` (`1b`), structural necessity of `Q = K_3` (`1c`), and sharp
-lower-regime families `H_k, H_k^{+1}` (`1d`). -/
+universal attainment `G_{k, r}` (`1b`), `Q = K̄_3` (`r = 0`) overlay upper bound `≤ 2k + 1`
+preserving `tw(G_hub) = k + 2` (`1c`), and sharp lower-regime families `H_k, H_k^{+1}` (`1d`). -/
 def MainTheorem1Spec : Prop :=
   (∀ (V K : Type) (I : CouplingInstance V K) (a b c : K → V),
     I.Valid →
@@ -852,7 +853,7 @@ def MainTheorem1Spec : Prop :=
 
 /-- **Main Theorem 2 (Sharpens `Theorem 16`):** Global `min(w + |S|, 2w)` bound (`2a`),
 static-sort `GCL` bounds (`2b`), complete attainment phase-transition dichotomy (`2c`),
-and exact `w = 4, k = 5` local merge barrier (`2d`). -/
+and `tw(localBarrierGraph) = 8` + fixed-order `∃ π` width-`8` fresh-parent barrier (`2d`). -/
 def MainTheorem2Spec : Prop :=
   (∀ (V K : Type) [Fintype V] [Fintype K] [DecidableEq V] [DecidableEq K]
     (I : CouplingInstance V K) (w : ℕ) (π : EliminationOrdering (V ⊕ K)),
@@ -894,8 +895,8 @@ def MainTheorem2Spec : Prop :=
         L.Valid ∧ GCLExecution critHubStepInstance π L π' ∧
         elimWidth (liftedGraph critHubStepInstance L) π' = 8))
 
-/-- **Main Theorem 3 (`Open Problem 2`):** Star width (`3a`), `Alg. 1`/`GCL` `min(m+1, 2k)` +
-inductive `EEGL` `H_{k'+2}^{+1}` barrier (`3b`, `k' = k - 2`), & `CarryTrace` (`3c`). -/
+/-- **Main Theorem 3 (`Open Problem 2`):** Star width (`3a`), fresh-parent `Alg. 1`/`GCL` `min(m+1, 2k)`
++ conditional inductive `EEGL` lower bound on `eeglFilledGraph` (`3b`, `k' = k - 2`), & location-based `CarryTrace` (`3c`). -/
 def MainTheorem3Spec : Prop :=
   (∀ (k m : ℕ), 1 ≤ k → max 3 (k + 1) ≤ m →
     (starInstance m k).Valid ∧
@@ -939,8 +940,8 @@ def MainTheorem3Spec : Prop :=
       carryTraceGraph I L actions = liftedGraph I L ∧
       elimWidth (carryTraceGraph I L actions) π' = elimWidth (liftedGraph I L) π')
 
-/-- **Main Theorem 4:** Algebraic exactness (`Prop. 9`), bag-tied `Eq. (16)` sparse lifted SOS
-soundness, strict SDP PSD-block separation on `G_{k, r}`, and concrete witnesses `NV1`–`NV5`. -/
+/-- **Main Theorem 4:** Algebraic exactness (`Prop. 9`), functional bag-tied `Eq. (16)` sparse lifted
+SOS soundness, full monomial-basis binomial comparison on `G_{k, r}`, and concrete witnesses `NV1`–`NV5`. -/
 def MainTheorem4Spec : Prop :=
   (∀ (V K : Type) (I : CouplingInstance V K) (L : PartialSumLifting I) (x : V → ℝ),
     I.Valid → L.Valid →
