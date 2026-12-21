@@ -13,7 +13,9 @@ public import Mathlib.Basic.Real.Basic
 # Resolution for Partial-Sum Lifted Treewidth in Sparse Polynomial Optimization
 ## Module 0: Proof-Free Formal Specification (`LiftedTreewidth/Statement.lean`)
 
-Resolving `Open Problem 1` & `Open Problem 2` and sharpening `Theorem 16` from:
+Resolving `Open Problem 1`, sharpening `Theorem 16`, and addressing `Open Problem 2` via star
+width-optimality in a standalone location-based `CarryTrace` model (without formalizing the source
+piece-relative non-adjacency move inside elimination-guided lifting) from:
 - **Primary Source:** Llorenç Balada Gaggioli, *"Restoring sparsity in polynomial optimization"*,
   `arXiv:2612.18189v1` (`[math.OC]`, 11 Dec 2026; 36 pp., `sha256[:16] = a854d0240c0f8bff`).
 - **Conventions:** Eq. `(2)`, Def. 1/Thm. 3, Def. 4/Lem. 5, Def. 6/Assump. 1, Def. 8/Prop. 9/
@@ -25,7 +27,8 @@ Resolving `Open Problem 1` & `Open Problem 2` and sharpening `Theorem 16` from:
   (global $\min(w + |S|, 2w)$, static-sort `GCL`, dichotomy $w \ge k + 2$ [$k \ge 2$] / $w \ge 1$ [$k = 1$],
   $\mathrm{tw}(\mathrm{localBarrierGraph})=8$ & fixed-order $\exists\pi$ barrier), `MainTheorem3Spec`
   (star $w^\star = k + 2$, fresh-parent `Alg. 1`/`GCL` $\min(m+1, 2k)$ + conditional `EEGL` lower bound
-  on `eeglFilledGraph` [`k'=k-2`], location-based `CarryTrace`), `MainTheorem4Spec` (`Prop. 9`, bag-tied
+  on `eeglFilledGraph` [`k'=k-2`], standalone location-based `CarryTrace` star width-optimality &
+  causal-order realizability), `MainTheorem4Spec` (`Prop. 9`, bag-tied
   `Eq. (16)` SOS soundness, full monomial-basis binomial comparison, `NV1`–`NV5`).
 - **Scope Notes:** (m1) `IsBagSOS` is functional bag-coordinate SOS (`Eq. (16)` soundness, not
   `MvPolynomial` Putinar convergence `Thm. 20`); (m2) `EGLExecution` allocates a fresh parent node
@@ -895,8 +898,8 @@ def MainTheorem2Spec : Prop :=
         L.Valid ∧ GCLExecution critHubStepInstance π L π' ∧
         elimWidth (liftedGraph critHubStepInstance L) π' = 8))
 
-/-- **Main Theorem 3 (`Open Problem 2`):** Star width (`3a`), fresh-parent `Alg. 1`/`GCL` `min(m+1, 2k)`
-+ conditional inductive `EEGL` lower bound on `eeglFilledGraph` (`3b`, `k' = k - 2`), & location-based `CarryTrace` (`3c`). -/
+/-- **Main Theorem 3 (addressing `Open Problem 2` in standalone location-based `CarryTrace`):** Star width (`3a`), fresh-parent `Alg. 1`/`GCL` `min(m+1, 2k)`
++ conditional inductive `EEGL` lower bound on `eeglFilledGraph` (`3b`, `k' = k - 2`), & location-based `CarryTrace` star width-optimality (not proving the source piece-relative non-adjacency move inside EGL) & causal-order realizability (`3c`). -/
 def MainTheorem3Spec : Prop :=
   (∀ (k m : ℕ), 1 ≤ k → max 3 (k + 1) ≤ m →
     (starInstance m k).Valid ∧

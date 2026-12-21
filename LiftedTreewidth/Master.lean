@@ -42,10 +42,12 @@ Thin master assembly importing all 14 preceding modules (`LiftedTreewidth.Statem
    `k ≥ 1, m ≥ max(3, k + 1)`), fresh-parent `Alg. 1`/`GCL` execution-width bound `min(m + 1, 2k)`
    (attained by `GCL`; strict gap `> k + 2` for `k ≥ 3, m ≥ k + 2`, zero gap e.g. at `k = 2, m = 3`)
    + conditional inductive `EEGLDecomposition` `H_{k'+2}^{+1}`-minor and treewidth lower bound on
-   `eeglFilledGraph` under `L.Valid` and `AdheresToEEGL` (`3b`), and width-optimality `k + 2` in
-   the location-based carry machine (`ValidCarryTrace`, satisfying the 1-child leaf-target
-   predicate `IsOneChildLeafCarry`; distinct non-adjacent leaf-to-leaf hops are a property of the
-   concrete construction outside the compared predicate) plus causal-order realizability (`3c`).
+   `eeglFilledGraph` under `L.Valid` and `AdheresToEEGL` (`3b`), and star width-optimality `k + 2`
+   in the standalone location-based `CarryTrace` model (addressing `Open Problem 2` under
+   `ValidCarryTrace` + 1-child leaf-target `IsOneChildLeafCarry` without formalizing the source
+   piece-relative non-adjacency move inside elimination-guided lifting; distinct non-adjacent
+   leaf-to-leaf hops are a property of the concrete construction outside the compared predicate)
+   plus causal-order realizability (`3c`).
 4. `mainTheorem4Spec : MainTheorem4Spec` — Direct formalization of `Proposition 9` (`4a`),
    functional bag-tied `Eq. (16)` sparse lifted SOS soundness & binomial inequality
    `C(k + 3 + r + d, d) < C(2k + 3 + r + d, d)` comparing full degree-`d` monomial-basis dimensions
@@ -69,11 +71,12 @@ static-sort `GCL` bounds (`2b`), complete attainment phase-transition dichotomy 
 theorem mainTheorem2Spec : MainTheorem2Spec :=
   mainTheorem2_proof
 
-/-- **Main Theorem 3 (`Open Problem 2`):** Exact star width `k + 2` (`3a`), fresh-parent
-`Alg. 1`/`GCL` execution-width bound `min(m + 1, 2k)` + conditional inductive `EEGLDecomposition`
-`H_{k'+2}^{+1}`-minor and treewidth lower bound on `eeglFilledGraph` under `L.Valid` and
-`AdheresToEEGL` (`3b`), and width-optimality in the location-based `CarryTrace` machine plus
-causal-order realizability (`3c`). -/
+/-- **Main Theorem 3 (addressing `Open Problem 2` in standalone location-based `CarryTrace`):**
+Exact star width `k + 2` (`3a`), fresh-parent `Alg. 1`/`GCL` execution-width bound `min(m + 1, 2k)`
++ conditional inductive `EEGLDecomposition` `H_{k'+2}^{+1}`-minor and treewidth lower bound on
+`eeglFilledGraph` under `L.Valid` and `AdheresToEEGL` (`3b`), and star width-optimality `k + 2`
+in the standalone location-based `CarryTrace` model (without proving the source piece-relative
+non-adjacency move inside elimination-guided lifting) plus causal-order realizability (`3c`). -/
 theorem mainTheorem3Spec : MainTheorem3Spec :=
   mainTheorem3_proof
 
@@ -88,14 +91,15 @@ theorem liftedTreewidthMaster :
     MainTheorem1Spec ∧ MainTheorem2Spec ∧ MainTheorem3Spec ∧ MainTheorem4Spec :=
   ⟨mainTheorem1Spec, mainTheorem2Spec, mainTheorem3Spec, mainTheorem4Spec⟩
 
-/-- Explicit universal `∀` summary of the `Open Problem 1` attainment dichotomy (`w ≥ k + 2`),
-the fresh-parent `Alg. 1` star execution-width lower bound `min(m + 1, 2k)` (strict gap for
-`k ≥ 3, m ≥ k + 2`), star width-optimality `k + 2` in the location-based carry machine
-(`ValidCarryTrace` + 1-child leaf-target `IsOneChildLeafCarry`; distinct non-adjacent leaf-to-leaf
-hops belong to the concrete construction outside the compared conclusion), and the binomial
-comparison `C(k + 3 + r + d, d) < C(2k + 3 + r + d, d)` of full degree-`d` monomial-basis
-dimensions for the two bag sizes (for `Eq. (16)` sparse lifted SOS certificate soundness, see
-`mainTheorem4Spec`). -/
+/-- Explicit universal `∀` summary (name preserved from `Statement.lean`/`Master.lean`) of the
+`Open Problem 1` attainment dichotomy (`w ≥ k + 2`), the fresh-parent `Alg. 1` star execution-width
+lower bound `min(m + 1, 2k)` (strict gap for `k ≥ 3, m ≥ k + 2`), star width-optimality `k + 2` in
+the standalone location-based `CarryTrace` model (`ValidCarryTrace` + 1-child leaf-target
+`IsOneChildLeafCarry`; distinct non-adjacent leaf-to-leaf hops belong to the concrete construction
+outside the compared conclusion, and the source problem's piece-relative non-adjacency move inside
+elimination-guided lifting is not formalized), and the binomial comparison
+`C(k + 3 + r + d, d) < C(2k + 3 + r + d, d)` of full degree-`d` monomial-basis dimensions for the
+two bag sizes (for `Eq. (16)` sparse lifted SOS certificate soundness, see `mainTheorem4Spec`). -/
 theorem liftedTreewidth_open_problems_resolved :
     (∀ (k w : ℕ), 2 ≤ k →
       ((∃ (n : ℕ) (I : CouplingInstance (Fin n) (Fin k)),

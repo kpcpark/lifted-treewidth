@@ -12,10 +12,13 @@ public import Mathlib.Basic.Real.Basic
 # Palomar Challenge: Partial-Sum Lifted Treewidth in Sparse Polynomial Optimization
 
 Self-contained, Mathlib-only specification of all 6 headline theorems from Yoon-Jong Lee (2026,
-`doi:10.5281/zenodo.25242125`), formalizing Prop. 9, adapting/strengthening Lem. 17 & Thm. 16, and
-resolving Open Problems 1-2 of Llorenç Balada Gaggioli (`arXiv:2612.18189v1`): `mainTheorem1Spec`,
-`mainTheorem2Spec`, `mainTheorem3Spec`, `mainTheorem4Spec`, `liftedTreewidthMaster`, and
-`liftedTreewidth_open_problems_resolved`. Definitions match `LiftedTreewidth/Statement.lean` verbatim.
+`doi:10.5281/zenodo.25242125`), formalizing Prop. 9, adapting/strengthening Lem. 17 & Thm. 16,
+resolving Open Problem 1, and addressing Open Problem 2 via star width-optimality in the standalone
+location-based `CarryTrace` model (without formalizing the source problem's piece-relative
+non-adjacency move inside elimination-guided lifting) from Llorenç Balada Gaggioli
+(`arXiv:2612.18189v1`): `mainTheorem1Spec`, `mainTheorem2Spec`, `mainTheorem3Spec`,
+`mainTheorem4Spec`, `liftedTreewidthMaster`, and `liftedTreewidth_open_problems_resolved`.
+Definitions match `LiftedTreewidth/Statement.lean` verbatim.
 -/
 
 namespace LiftedTreewidth
@@ -859,7 +862,7 @@ def MainTheorem2Spec : Prop :=
         L.Valid ∧ GCLExecution critHubStepInstance π L π' ∧
         elimWidth (liftedGraph critHubStepInstance L) π' = 8))
 
-/-- **Main Theorem 3 (`Open Problem 2`):** Star `k+2` (`3a`), fresh-parent `Alg.1/GCL` `min(m+1,2k)` & conditional `EEGL` lower bound on `eeglFilledGraph` (`3b`), location-based `CarryTrace` (`3c`). -/
+/-- **Main Theorem 3 (addressing `Open Problem 2` in standalone location-based `CarryTrace`):** Star `k+2` (`3a`), fresh-parent `Alg.1/GCL` `min(m+1,2k)` & conditional `EEGL` lower bound on `eeglFilledGraph` (`3b`), star width-optimality `k+2` in location-based `CarryTrace` (not proving the source piece-relative non-adjacency move inside EGL) & causal-order realizability (`3c`). -/
 def MainTheorem3Spec : Prop :=
   (∀ (k m : ℕ), 1 ≤ k → max 3 (k + 1) ≤ m →
     (starInstance m k).Valid ∧
@@ -952,14 +955,14 @@ def MainTheorem4Spec : Prop :=
 theorem mainTheorem1Spec : MainTheorem1Spec := by sorry
 /-- **Main Theorem 2 (Sharpens `Theorem 16`):** Proved verbatim in `LiftedTreewidth/Master.lean`. -/
 theorem mainTheorem2Spec : MainTheorem2Spec := by sorry
-/-- **Main Theorem 3 (`Open Problem 2`):** Proved verbatim in `LiftedTreewidth/Master.lean`. -/
+/-- **Main Theorem 3 (addressing `Open Problem 2` in standalone location-based `CarryTrace`):** Proved verbatim in `LiftedTreewidth/Master.lean`. -/
 theorem mainTheorem3Spec : MainTheorem3Spec := by sorry
 /-- **Main Theorem 4:** Proved verbatim in `LiftedTreewidth/Master.lean`. -/
 theorem mainTheorem4Spec : MainTheorem4Spec := by sorry
 /-- **Master Conjunction:** All four headline specifications verified jointly. -/
 theorem liftedTreewidthMaster :
     MainTheorem1Spec ∧ MainTheorem2Spec ∧ MainTheorem3Spec ∧ MainTheorem4Spec := by sorry
-/-- Universal `∀` summary: `Open Problem 1` dichotomy, fresh-parent `Alg. 1` star execution-width lower bound `min(m+1,2k)` (strict gap for `k ≥ 3, m ≥ k+2`), star width-optimality `k+2` in the location-based carry machine (`IsOneChildLeafCarry`; distinct non-adjacent leaf-to-leaf hops are a property of the concrete trace outside the compared conclusion), and binomial comparison of full degree-`d` monomial-basis dimensions for the two bag sizes (for `Eq. (16)` SOS soundness, see `mainTheorem4Spec`). -/
+/-- Universal `∀` summary (name preserved from `Master.lean`): `Open Problem 1` dichotomy, fresh-parent `Alg. 1` star execution-width lower bound `min(m+1,2k)` (strict gap for `k ≥ 3, m ≥ k+2`), star width-optimality `k+2` in the standalone location-based `CarryTrace` model (`IsOneChildLeafCarry`; concrete non-adjacent leaf-to-leaf hops lie outside the compared predicate, and the source piece-relative non-adjacency move inside EGL is not formalized), and binomial comparison of full degree-`d` monomial-basis dimensions for the two bag sizes (for `Eq. (16)` SOS soundness, see `mainTheorem4Spec`). -/
 theorem liftedTreewidth_open_problems_resolved :
     (∀ (k w : ℕ), 2 ≤ k →
       ((∃ (n : ℕ) (I : CouplingInstance (Fin n) (Fin k)),
